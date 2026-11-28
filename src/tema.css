@@ -1,1 +1,54 @@
-/* Cores próprias de cada loja entram aqui, por cima de styles.css. */
+/* Oki: fundo claro, preto da marca, creme e o verde dos botões de adicionar. */
+:root {
+  --fundo: #f2f2f2;
+  --texto: #31434a;
+  --suave: #647278;
+  --linha: #e4e4e4;
+  --destaque: #111111;
+  --palco: radial-gradient(circle at 50% 45%, #2c7478 0%, #175256 45%, #0b2f33 100%);
+  font-family: Lato, system-ui, sans-serif;
+}
+
+.capa {
+  background: #7d6a1c;
+}
+
+/* o item atual do menu precisa continuar legível sobre a capa */
+.capa nav a.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.loja-logo {
+  border-radius: 14px;
+  background: #fdf9e1;
+}
+
+.logo {
+  color: #0d0d0d;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.promo {
+  background:
+    repeating-linear-gradient(125deg, transparent 0 90px, rgba(255, 255, 255, 0.07) 90px 93px),
+    linear-gradient(105deg, #0d4a50, #187b80);
+}
+
+.promo small {
+  color: #fdf1b8;
+}
+
+.item button {
+  background: #3fcf6c;
+  color: #fff;
+}
+
+.anel .arco {
+  stroke: #146c6e;
+}
+
+.carrinho span {
+  background: #1f9d4d;
+}

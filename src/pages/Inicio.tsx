@@ -35,7 +35,7 @@ export default function Inicio() {
   const unidades = itens.reduce((soma, item) => soma + item.quantidade, 0)
 
   function montarDoZero() {
-    setSelecao({})
+    setSelecao({ tamanho: ['tradicional'] })
     navegar('/montar')
   }
 

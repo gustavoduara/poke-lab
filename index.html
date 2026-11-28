@@ -3,8 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/src/assets/logo-simbolo.png" />
-    <title>Poke Lab | Monte seu poke</title>
+    <!-- demonstração: não deve aparecer em buscadores como se fosse o site oficial -->
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/marca.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
+    <title>Oki Delivery | Poke, Sushi e Oniguiri</title>
   </head>
   <body>
     <div id="root">
@@ -12,12 +17,12 @@
       <div class="abertura" role="status">
         <style>
           .abertura{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff}
-          .abertura-anel{position:absolute;width:150px;height:150px;border:7px solid #e2e4e5;border-top-color:#c64d22;border-radius:50%;box-sizing:border-box;animation:abertura 0.9s linear infinite}
+          .abertura-anel{position:absolute;width:150px;height:150px;border:7px solid #e2e4e5;border-top-color:#146c6e;border-radius:50%;box-sizing:border-box;animation:abertura 0.9s linear infinite}
           @keyframes abertura{to{transform:rotate(360deg)}}
           @media (prefers-reduced-motion:reduce){.abertura-anel{animation:none}}
         </style>
         <span class="abertura-anel"></span>
-        <img src="/src/assets/logo-simbolo.png" alt="Carregando Poke Lab" width="102" height="102" />
+        <img src="/src/assets/marca.svg" alt="Carregando Oki Delivery" width="108" height="108" />
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>

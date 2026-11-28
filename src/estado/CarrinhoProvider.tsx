@@ -25,7 +25,7 @@ function carregar(): ItemCarrinho[] {
 }
 
 export default function CarrinhoProvider({ children }: { children: ReactNode }) {
-  const [selecao, setSelecao] = useState<Selecao>({})
+  const [selecao, setSelecao] = useState<Selecao>({ tamanho: ['tradicional'] })
   const [itens, setItens] = useState<ItemCarrinho[]>(carregar)
   const [recebimento, setRecebimento] = useState<Recebimento>('entrega')
   const [confirmado, setConfirmado] = useState<PedidoConfirmado | null>(null)

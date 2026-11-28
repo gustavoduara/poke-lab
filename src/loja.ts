@@ -1,38 +1,35 @@
-import { moeda } from './data/moeda'
-
 // Tudo o que muda de uma loja para outra fica aqui, no cardápio e em tema.css.
 export const loja = {
-  id: 'pokelab',
-  nome: 'Poke Lab',
-  endereco: 'Rua dos Exemplos, 100 · Centro (endereço fictício)',
-  situacao: 'Aberto para pedidos de demonstração',
-  prazoEntrega: 'Entrega em até 45 min',
-  prazoRetirada: 'Pronto em cerca de 20 min · Sem taxa',
-  taxaEntrega: 7 as number | null, // null: calculada pelo endereço
-  rodape: 'Poke Lab é um restaurante fictício, criado como projeto de portfólio.',
-  instagram: '',
+  id: 'okidelivery',
+  nome: 'Oki Delivery',
+  endereco: 'Rua Jerônimo Coelho, 49 · Centro, Lages - SC',
+  situacao: 'Delivery e take away',
+  prazoEntrega: 'Entrega em até 55 min',
+  prazoRetirada: 'Retirada no balcão, sem taxa',
+  taxaEntrega: null as number | null, // null: calculada pelo endereço
+  rodape: 'Oki Delivery · versão de demonstração do novo site. Os pedidos não são enviados.',
+  instagram: 'https://www.instagram.com/okidelivery/',
   sobre: [
-    'O poke nasceu no Havaí: peixe cru em cubos, temperado e servido de forma simples. As versões em bowl, com arroz e vários acompanhamentos, ganharam o mundo.',
-    'A ideia do Poke Lab é mostrar o pedido enquanto ele é montado. Em vez de apenas marcar opções em uma lista, você vê cada ingrediente chegar ao bowl.',
+    'Poke, sushi e oniguiri para entrega ou retirada. OKI, muito mais sabor!',
+    'No montador de poke, cada ingrediente escolhido aparece no pote em 3D.',
   ],
-  aviso: 'O restaurante, o cardápio e os preços são fictícios. Nenhum pedido é enviado e nenhum pagamento é cobrado.',
+  aviso: 'Demonstração: nenhum pedido é enviado nem cobrado. Itens e preços foram copiados do cardápio público em 28/11/2026 e precisam ser confirmados. As ilustrações não são fotos dos pratos.',
   arteDaCapa: 'pokes' as 'pokes' | 'sushi',
   posicaoDoPoke: 0, // em que lugar do cardápio entra a seção de poke
-  tituloDoPoke: 'Monte seu Poke',
+  tituloDoPoke: 'Monte seu Poke e Pokes da Casa',
   embalagem: {
-    caixa: '#2aa7cf',
-    lado: '#1d88ad',
-    dentro: '#126079',
-    aba: '#47bddf',
-    letra: '#0b4d40',
-    fonte: 'system-ui, sans-serif',
-    detalhe: '#00b4d8',
-    textoDoDetalhe: '#0f2942',
-    rotulo: '#0096c7',
-    confirmado: 'FÓRMULA CONFIRMADA',
-    selo: ['FÓRMULA', 'FINALIZADA'],
+    caixa: '#f6f1dc',
+    lado: '#ded8bf',
+    dentro: '#b9b199',
+    aba: '#fdf9e8',
+    letra: '#0d0d0d',
+    fonte: "'Archivo Black', sans-serif",
+    detalhe: '#46d877',
+    textoDoDetalhe: '#0d0d0d',
+    rotulo: '#146c6e',
+    confirmado: 'PEDIDO CONFIRMADO',
+    selo: ['PEDIDO', 'FECHADO'],
   },
 }
 
-export const textoDaTaxa = () =>
-  loja.taxaEntrega === null ? 'taxa calculada pelo endereço' : `+ ${moeda(loja.taxaEntrega)}`
+export const textoDaTaxa = () => 'taxa a partir de R$ 7,00'

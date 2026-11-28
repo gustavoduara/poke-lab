@@ -13,7 +13,7 @@ const familias: Record<string, string[]> = {
     'miniHarumaki', 'crispyCouve',
   ],
   bolinho: [
-    'bolinhoSalmao', 'bolinhoAtum', 'kaniEmpanado', 'camaraoEmpanado', 'frangoEmpanado',
+    'bolinhoSalmao', 'bolinhoRecheado', 'bolinhoAtum', 'kaniEmpanado', 'camaraoEmpanado', 'frangoEmpanado',
     'salmaoEmpanado', 'pururuca', 'brocolis', 'cogumelos',
   ],
   metade: ['tomateCereja', 'ovoCodorna', 'morango'],

@@ -12,7 +12,8 @@ type Props = { pedido: Pedido; descricao: string; fechado: boolean }
 
 export default function PreviaBowl({ pedido, descricao, fechado }: Props) {
   const [pedidoSeparar, setPedidoSeparar] = useState(false)
-  const temItens = Object.values(pedido).some((ids) => ids.length > 0)
+  // o tamanho não coloca nada no pote
+  const temItens = Object.entries(pedido).some(([etapa, ids]) => etapa !== 'tamanho' && ids.length > 0)
   const [semTresD, setSemTresD] = useState(!suporta3D())
   const separado = pedidoSeparar && temItens && !fechado && !semTresD
 

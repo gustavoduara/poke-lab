@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { etapas, limites } from '../data/cardapio'
+import { etapas, limites, rotuloDoPreco } from '../data/cardapio'
 import type { Etapa } from '../data/tipos'
 import { etapaPendente, ingredientesDe, precoDoBowl, type Selecao } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
@@ -26,7 +26,7 @@ export default function Montador() {
     }, 2600)
     return () => {
       clearTimeout(espera)
-      setSelecao({})
+      setSelecao({ tamanho: ['tradicional'] })
     }
   }, [fechando, navegar, setSelecao])
 
@@ -99,7 +99,7 @@ export default function Montador() {
                     >
                       <span className="amostra" style={{ background: opcao.cor }} />
                       {opcao.nome}
-                      {opcao.preco > 0 && <small>+ {moeda(opcao.preco)}</small>}
+                      <small>{rotuloDoPreco(etapa, opcao, selecao)}</small>
                     </button>
                   )
                 })}

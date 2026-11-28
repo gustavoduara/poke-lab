@@ -21,7 +21,7 @@ function Anel({ progresso, tamanho }: { progresso?: number; tamanho: number }) {
           strokeDashoffset={VOLTA * (1 - (progresso ?? 28) / 100)}
         />
       </svg>
-      <Marca tamanho={Math.round(tamanho * 0.68)} />
+      <Marca className="marca-no-anel" tamanho={Math.round(tamanho * 0.74)} />
     </div>
   )
 }
