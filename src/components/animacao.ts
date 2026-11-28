@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { InstancedMesh, Matrix4 } from 'three'
+import { useParado } from '../qualidade'
 
 const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -11,7 +12,8 @@ export const SemAnimacao = createContext(false)
 // Quando o desenho muda depois de pronto, ele é refeito já no estado final.
 export function useAnimacao(total: number, desenhar: (tempo: number) => void) {
   const pronto = useContext(SemAnimacao)
-  const tempo = useRef(semAnimacao || pronto ? Infinity : 0)
+  const parado = useParado()
+  const tempo = useRef(semAnimacao || pronto || parado ? Infinity : 0)
 
   useLayoutEffect(() => {
     desenhar(tempo.current)
@@ -19,8 +21,9 @@ export function useAnimacao(total: number, desenhar: (tempo: number) => void) {
 
   useFrame((_, delta) => {
     if (tempo.current >= total) return
-    // O limite evita que a animação pule se a aba ficar parada.
-    tempo.current += Math.min(delta, 1 / 30)
+    // Segue o relógio mesmo com poucos quadros. O limite evita que a animação
+    // pule de uma vez quando a aba volta depois de parada.
+    tempo.current = parado ? Infinity : tempo.current + Math.min(delta, 0.25)
     desenhar(tempo.current)
   })
 }

@@ -1,24 +1,34 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { parametro, registrarLentidao, useNivel } from '../qualidade'
+import { parametro, registrarLentidao, registrarMuitaLentidao, useNivel } from '../qualidade'
 
-const QUADROS_DE_AQUECIMENTO = 30 // o começo é sempre mais lento
-const AMOSTRA = 75
-const MINIMO_DE_FPS = 24
+// O começo é sempre mais lento. Cada etapa acaba por quadros ou por tempo, o que vier
+// primeiro: contando só quadros, um aparelho muito lento demoraria demais para ser notado.
+const AQUECIMENTO = { quadros: 30, segundos: 2 }
+const AMOSTRA = { quadros: 75, segundos: 3 }
+const MINIMO_DE_FPS = 24 // abaixo disto, modo leve
+const MINIMO_NO_LEVE = 10 // abaixo disto já no modo leve, sem animação
 
-// Se a animação ficar lenta, passa o site para o modo leve.
+const completou = (m: { quadros: number; soma: number }, etapa: typeof AMOSTRA) =>
+  m.quadros >= etapa.quadros || (m.soma >= etapa.segundos && m.quadros >= 5)
+
+// Se a animação ficar lenta, passa para o modo leve; se continuar, para o prato.
 function Monitor() {
-  const medida = useRef({ quadros: 0, soma: 0 })
+  const leve = useNivel() === 'leve'
+  const medida = useRef({ aquecido: false, quadros: 0, soma: 0 })
   useFrame((_, delta) => {
     // Intervalos muito grandes são pausas (aba escondida), não lentidão.
-    if (delta > 0.9) return
+    if (delta > 1.5) return
     const atual = medida.current
     atual.quadros += 1
-    if (atual.quadros <= QUADROS_DE_AQUECIMENTO) return
     atual.soma += delta
-    if (atual.quadros < QUADROS_DE_AQUECIMENTO + AMOSTRA) return
-    if (AMOSTRA / atual.soma < MINIMO_DE_FPS) registrarLentidao()
-    medida.current = { quadros: QUADROS_DE_AQUECIMENTO, soma: 0 }
+    if (!completou(atual, atual.aquecido ? AMOSTRA : AQUECIMENTO)) return
+    if (atual.aquecido) {
+      const fps = atual.quadros / atual.soma
+      if (leve && fps < MINIMO_NO_LEVE) registrarMuitaLentidao()
+      else if (fps < MINIMO_DE_FPS) registrarLentidao()
+    }
+    medida.current = { aquecido: true, quadros: 0, soma: 0 }
   })
   return null
 }
