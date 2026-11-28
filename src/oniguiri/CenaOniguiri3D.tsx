@@ -26,7 +26,7 @@ import { useVigiarContexto } from '../components/falha3d'
 import { useEconomia } from '../components/useEconomia'
 import { criarSorteio } from '../components/terreno'
 import { texturaNori } from '../sushi/formas'
-import { useNivel } from '../qualidade'
+import { useNivel, useParado } from '../qualidade'
 import { sabores, type IdDoSabor } from './sabores'
 
 const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -326,6 +326,7 @@ type Props = { sabor: IdDoSabor; aoPasso: (passo: number) => void }
 export default function CenaOniguiri3D({ sabor, aoPasso }: Props) {
   const nivel = useNivel()
   const leve = nivel === 'leve'
+  const parado = useParado()
   const vigiar = useVigiarContexto()
   const [abrindo, setAbrindo] = useState(!semAnimacao)
   const [mexeu, setMexeu] = useState(false)
@@ -365,7 +366,7 @@ export default function CenaOniguiri3D({ sabor, aoPasso }: Props) {
         enableZoom={false}
         enablePan={false}
         enableDamping
-        autoRotate={!semAnimacao && !abrindo && !mexeu}
+        autoRotate={!semAnimacao && !parado && !abrindo && !mexeu}
         autoRotateSpeed={1.2}
         maxPolarAngle={Math.PI / 2.1}
         onStart={() => setMexeu(true)}

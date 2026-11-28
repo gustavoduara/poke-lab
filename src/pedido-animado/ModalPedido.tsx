@@ -38,7 +38,7 @@ export default function ModalPedido({ pedido, aoFechar }: Props) {
 
   useEffect(() => {
     // Se a foto do poke demorar demais, a animação começa sem ela.
-    const limite = setTimeout(() => setFoto((atual) => (atual === undefined ? null : atual)), 8000)
+    const limite = setTimeout(() => setFoto((atual) => (atual === undefined ? null : atual)), 15000)
     return () => clearTimeout(limite)
   }, [])
 

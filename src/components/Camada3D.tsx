@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react'
+import { useParado } from '../qualidade'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { Group, MathUtils } from 'three'
@@ -24,6 +25,8 @@ type Props = {
 
 // Move uma parte do bowl entre o lugar original e a sua posição na coluna.
 export default function Camada3D({ centro, destino, children }: Props) {
+  const parado = useParado()
+  const imediato = semAnimacao || parado
   const movel = useRef<Group>(null)
   const interno = useRef<Group>(null)
   const rotulo = useRef<HTMLDivElement>(null)
@@ -42,16 +45,16 @@ export default function Camada3D({ centro, destino, children }: Props) {
         e.espera = 0
       }
       e.espera += dt
-      if (semAnimacao) e.avanco = 1
+      if (imediato) e.avanco = 1
       else if (e.espera >= destino.atraso) e.avanco = Math.min(1, e.avanco + dt / 0.8)
-      if (!semAnimacao) e.giro += dt * 0.9 * e.avanco
+      if (!imediato) e.giro += dt * 0.9 * e.avanco
     } else {
       if (!e.voltando) {
         e.voltando = true
         e.espera = 0
       }
       e.espera += dt
-      if (semAnimacao) e.avanco = 0
+      if (imediato) e.avanco = 0
       else if (e.espera >= (ultimo.current?.atrasoVolta ?? 0)) {
         e.avanco = Math.max(0, e.avanco - dt / 0.6)
       }

@@ -14,7 +14,7 @@ import Luzes from '../components/Luzes'
 import Desempenho from '../components/Desempenho'
 import { useVigiarContexto } from '../components/falha3d'
 import { useEconomia } from '../components/useEconomia'
-import { useNivel } from '../qualidade'
+import { useNivel, useParado } from '../qualidade'
 import { useAnimacao } from '../components/animacao'
 import type { SushiProduto } from '../data/sushi'
 import Macarico3D from './Macarico3D'
@@ -187,6 +187,7 @@ export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
   const [mexeu, setMexeu] = useState(false)
   const nivel = useNivel()
   const leve = nivel === 'leve'
+  const parado = useParado()
   const vigiar = useVigiarContexto()
   const { frameloop, observar } = useEconomia(nivel, tostando)
   const inicio = pecas.length * ENTRE_PECAS + QUEDA + 0.35
@@ -245,7 +246,7 @@ export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
         enablePan={false}
         enableDamping
         // Fica parado enquanto o maçarico trabalha, para dar para acompanhar.
-        autoRotate={!semAnimacao && !tostando && !mexeu}
+        autoRotate={!semAnimacao && !parado && !tostando && !mexeu}
         autoRotateSpeed={0.9}
         maxPolarAngle={Math.PI / 2.15}
         onStart={() => setMexeu(true)}
