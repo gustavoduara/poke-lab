@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { moeda } from '../data/moeda'
 import { TAXA_ENTREGA, totalDoCarrinho, type Pagamento } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
+import { carregar } from '../carregamento/carregar'
 
 const pagamentos: { id: Pagamento; nome: string }[] = [
   { id: 'pix', nome: 'Pix' },
@@ -14,9 +15,19 @@ export default function Finalizar() {
   const { itens, confirmado, concluir, recebimento, setRecebimento } = useCarrinho()
   const [pagamento, setPagamento] = useState<Pagamento>('pix')
   const [erro, setErro] = useState('')
+  const navegar = useNavigate()
+  const cancelarEnvio = useRef<(() => void) | undefined>(undefined)
+  // Sair da página durante o envio desiste do pedido.
+  useEffect(() => () => cancelarEnvio.current?.(), [])
 
   if (itens.length === 0) {
-    return <Navigate to={confirmado ? '/confirmacao' : '/carrinho'} replace />
+    return (
+      <Navigate
+        to={confirmado ? '/confirmacao' : '/carrinho'}
+        state={confirmado ? { semTela: true } : undefined}
+        replace
+      />
+    )
   }
 
   const subtotal = totalDoCarrinho(itens)
@@ -44,7 +55,7 @@ export default function Finalizar() {
     }
 
     // Só o necessário para a confirmação. Telefone e endereço não são guardados.
-    concluir({
+    const pedido = {
       numero: String(Math.floor(1000 + Math.random() * 9000)),
       nome,
       recebimento,
@@ -52,6 +63,16 @@ export default function Finalizar() {
       troco: pagamento === 'dinheiro' && troco ? troco - total : 0,
       itens,
       total,
+    }
+    cancelarEnvio.current = carregar('Enviando seu pedido...', {
+      duracao: 1600,
+      // já baixa a animação da embalagem enquanto o círculo enche
+      aguardar: import('../pedido-animado/ModalPedido'),
+      aoTerminar: () => {
+        cancelarEnvio.current = undefined
+        concluir(pedido)
+        navegar('/confirmacao', { replace: true, state: { semTela: true } })
+      },
     })
   }
 

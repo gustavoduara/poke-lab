@@ -3,6 +3,7 @@ import type { Pedido } from './Bowl3D'
 import Miniatura from './Miniatura'
 import Protegido3D from './Protegido3D'
 import { suporta3D } from '../qualidade'
+import { CarregandoAqui } from '../carregamento/Carregando'
 
 // O 3D é carregado à parte para o restante da página abrir antes.
 const Bowl3D = lazy(() => import('./Bowl3D'))
@@ -46,7 +47,7 @@ export default function PreviaBowl({ pedido, descricao, fechado }: Props) {
           aria-label={descricao}
         >
           <Protegido3D reserva={<Miniatura selecao={pedido} />} aoMudar={setSemTresD}>
-            <Suspense fallback={<p>Carregando bowl...</p>}>
+            <Suspense fallback={<CarregandoAqui texto="Carregando bowl..." />}>
               <Bowl3D
                 pedido={pedido}
                 separado={separado}

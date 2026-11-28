@@ -7,7 +7,19 @@
     <title>Poke Lab | Monte seu poke</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Aparece enquanto o site é baixado; o React substitui assim que abre. -->
+      <div class="abertura" role="status">
+        <style>
+          .abertura{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff}
+          .abertura-anel{position:absolute;width:150px;height:150px;border:7px solid #e2e4e5;border-top-color:#c64d22;border-radius:50%;box-sizing:border-box;animation:abertura 0.9s linear infinite}
+          @keyframes abertura{to{transform:rotate(360deg)}}
+          @media (prefers-reduced-motion:reduce){.abertura-anel{animation:none}}
+        </style>
+        <span class="abertura-anel"></span>
+        <img src="/src/assets/logo-simbolo.png" alt="Carregando Poke Lab" width="102" height="102" />
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

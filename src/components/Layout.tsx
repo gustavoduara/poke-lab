@@ -1,13 +1,21 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import Menu from './Menu'
 import { SemQuebrar } from './Protegido3D'
 import { escolherNivel, useNivel } from '../qualidade'
-import logo from '../assets/logo-simbolo.png'
+import Marca from './Marca'
+import TelaDeCarregamento from '../carregamento/Carregando'
+import { carregar } from '../carregamento/carregar'
 
 export default function Layout() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const nivel = useNivel()
+
+  // Cobre a troca de página. Quem já mostrou a própria tela pede para não repetir.
+  const semTela = Boolean(state?.semTela)
+  useLayoutEffect(() => {
+    if (!semTela) carregar('Carregando...', { duracao: 600 })
+  }, [pathname, semTela])
 
   // Ao trocar de página, volta para o topo.
   useEffect(() => {
@@ -16,12 +24,13 @@ export default function Layout() {
 
   return (
     <>
+      <TelaDeCarregamento />
       {/* A página inicial tem o menu dentro da própria capa. */}
       {pathname !== '/' && (
         <header className="topo">
           <div className="cabecalho">
             <Link to="/" className="logo">
-              <img src={logo} alt="" width={38} height={38} />
+              <Marca tamanho={38} />
               Poke Lab
             </Link>
             <Menu />

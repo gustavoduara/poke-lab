@@ -4,6 +4,7 @@ import AnimacaoPedido from './AnimacaoPedido'
 import FotoDoPoke from './FotoDoPoke'
 import { SemQuebrar } from '../components/Protegido3D'
 import { suporta3D } from '../qualidade'
+import { CarregandoAqui } from '../carregamento/Carregando'
 import { DURACAO_EM_QUADROS, QUADROS_POR_SEGUNDO, resumirPedido } from './tipos'
 import embalagem from '../assets/embalagem.jpg'
 import { moeda } from '../data/moeda'
@@ -78,7 +79,7 @@ export default function ModalPedido({ pedido, aoFechar }: Props) {
             style={{ width: '100%' }}
           />
         ) : (
-          <p role="status">Preparando sua embalagem...</p>
+          <CarregandoAqui texto="Preparando sua embalagem..." />
         )}
       </div>
 

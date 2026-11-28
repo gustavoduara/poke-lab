@@ -1652,3 +1652,118 @@ input[type='radio'] {
   font: 12px ui-monospace, monospace;
   pointer-events: none;
 }
+
+/* Tela de carregamento: logo no meio e círculo em volta */
+.tela-carregando {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(255 255 255 / 96%);
+  color: var(--texto);
+}
+
+.tela-carregando::backdrop {
+  background: transparent;
+}
+
+.tela-carregando-meio {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.tela-carregando-meio p {
+  margin: 0;
+  outline: none;
+}
+
+.tela-carregando .porcentagem {
+  margin-top: 12px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.anel {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.anel svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.anel circle {
+  fill: none;
+  stroke-width: 6;
+}
+
+.anel .trilho {
+  stroke: var(--linha);
+}
+
+.anel .arco {
+  stroke: var(--destaque);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.08s linear;
+}
+
+.anel img {
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.anel.girando svg {
+  animation: girar-anel 1s linear infinite;
+}
+
+@keyframes girar-anel {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anel.girando svg {
+    animation: none;
+  }
+}
+
+.carregando-aqui {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100%;
+  padding: 16px;
+}
+
+/* o quadro do 3D é escuro */
+.carregando-aqui p {
+  margin: 0;
+}
+
+.carregando-aqui .trilho {
+  stroke: rgb(127 127 127 / 30%);
+}

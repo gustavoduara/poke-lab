@@ -6,6 +6,8 @@ import { useCarrinho } from '../estado/carrinho'
 import Protegido3D from '../components/Protegido3D'
 import { suporta3D } from '../qualidade'
 import MiniaturaSushi from './MiniaturaSushi'
+import { CarregandoAqui } from '../carregamento/Carregando'
+import { carregar } from '../carregamento/carregar'
 
 // O 3D é carregado só quando alguém abre um sushi.
 const CenaSushi3D = lazy(() => import('./CenaSushi3D'))
@@ -50,7 +52,7 @@ export default function VitrineSushi({ sushi, aoFechar }: Props) {
         <div className="vitrine-palco">
           <div className="palco-sushi" role="img" aria-label={`${sushi.nome} em 3D: ${composicao(sushi)}`}>
             <Protegido3D reserva={<MiniaturaSushi sushi={sushi} />} aoMudar={setSemTresD}>
-              <Suspense fallback={<p>Preparando o sushi...</p>}>
+              <Suspense fallback={<CarregandoAqui texto="Preparando o sushi..." />}>
                 <CenaSushi3D key={volta} sushi={sushi} aoMacaricar={aoMacaricar} />
               </Suspense>
             </Protegido3D>
@@ -88,20 +90,30 @@ export default function VitrineSushi({ sushi, aoFechar }: Props) {
             <button
               type="button"
               className="botao"
-              onClick={() => {
-                adicionarSushi(sushi.id)
-                navegar('/finalizar')
-              }}
+              onClick={() =>
+                carregar('Colocando na sacola...', {
+                  duracao: 800,
+                  aoTerminar: () => {
+                    adicionarSushi(sushi.id)
+                    navegar('/finalizar', { state: { semTela: true } })
+                  },
+                })
+              }
             >
               Adicionar e finalizar
             </button>
             <button
               type="button"
               className="botao secundario"
-              onClick={() => {
-                adicionarSushi(sushi.id)
-                setAdicionado(true)
-              }}
+              onClick={() =>
+                carregar('Colocando na sacola...', {
+                  duracao: 800,
+                  aoTerminar: () => {
+                    adicionarSushi(sushi.id)
+                    setAdicionado(true)
+                  },
+                })
+              }
             >
               Adicionar e continuar pedindo
             </button>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import PreviaBowl from './PreviaBowl'
+import { carregar } from '../carregamento/carregar'
 import { useMontagem } from './useMontagem'
 import { moeda } from '../data/moeda'
 import { ingredientesDe, precoDoBowl } from '../data/pedido'
@@ -37,8 +38,15 @@ export default function VitrinePoke({
   // Espera a tampa fechar antes de confirmar.
   useEffect(() => {
     if (pedido !== 'fechando') return
-    const espera = setTimeout(() => setPedido('pronto'), 2000)
-    return () => clearTimeout(espera)
+    let cancelar: (() => void) | undefined
+    // Primeiro a tampa fecha à vista; depois vem a tela de carregamento.
+    const espera = setTimeout(() => {
+      cancelar = carregar('Colocando na sacola...', { aoTerminar: () => setPedido('pronto') })
+    }, 2000)
+    return () => {
+      clearTimeout(espera)
+      cancelar?.()
+    }
   }, [pedido])
 
   function pedir() {

@@ -4,6 +4,7 @@ import { etapas, type Etapa } from '../data/cardapio'
 import { ingredientesDe, podeAdicionar, precoDoBowl } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
 import PreviaBowl from './PreviaBowl'
+import { carregar } from '../carregamento/carregar'
 import { moeda } from '../data/moeda'
 
 export default function Montador() {
@@ -19,6 +20,7 @@ export default function Montador() {
     if (!fechando) return
     const espera = setTimeout(() => {
       if (fechando === 'finalizar') navegar('/finalizar')
+      else carregar('Colocando na sacola...')
       setFechando(null)
     }, 2600)
     return () => {

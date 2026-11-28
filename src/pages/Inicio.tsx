@@ -12,6 +12,7 @@ import { useCarrinho } from '../estado/carrinho'
 import { sushis, type SushiProduto } from '../data/sushi'
 import CartaoSushi from '../sushi/CartaoSushi'
 import VitrineSushi from '../sushi/VitrineSushi'
+import { carregar } from '../carregamento/carregar'
 
 const totalDeIngredientes = etapas.reduce((soma, etapa) => soma + etapa.opcoes.length, 0)
 
@@ -30,6 +31,21 @@ export default function Inicio() {
   const [busca, setBusca] = useState('')
   const { setSelecao } = useCarrinho()
   const navegar = useNavigate()
+
+  // O círculo enche enquanto o 3D do produto é baixado.
+  function abrirPoke(poke: PokePronto) {
+    carregar('Preparando seu poke...', {
+      aguardar: import('../components/Bowl3D'),
+      aoTerminar: () => setAberto(poke),
+    })
+  }
+
+  function abrirSushi(sushi: SushiProduto) {
+    carregar('Preparando o sushi...', {
+      aguardar: import('../sushi/CenaSushi3D'),
+      aoTerminar: () => setSushiAberto(sushi),
+    })
+  }
 
   function montarDoZero() {
     setSelecao({})
@@ -112,7 +128,7 @@ export default function Inicio() {
               <ul className="produtos">
                 {secao.pokes.map((poke) => (
                   <li key={poke.id}>
-                    <CartaoPoke poke={poke} aoAbrir={() => setAberto(poke)} />
+                    <CartaoPoke poke={poke} aoAbrir={() => abrirPoke(poke)} />
                   </li>
                 ))}
               </ul>
@@ -131,7 +147,7 @@ export default function Inicio() {
                 .filter((sushi) => sushi.grupo === 'combinados')
                 .map((sushi) => (
                   <li key={sushi.id}>
-                    <CartaoSushi sushi={sushi} aoAbrir={() => setSushiAberto(sushi)} />
+                    <CartaoSushi sushi={sushi} aoAbrir={() => abrirSushi(sushi)} />
                   </li>
                 ))}
             </ul>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { sushis, type SushiProduto } from '../data/sushi'
 import CartaoSushi from '../sushi/CartaoSushi'
 import VitrineSushi from '../sushi/VitrineSushi'
+import { carregar } from '../carregamento/carregar'
 
 const grupos = [
   { id: 'combinados', titulo: 'Combinados' },
@@ -27,7 +28,15 @@ export default function Sushi() {
               .filter((sushi) => sushi.grupo === grupo.id)
               .map((sushi) => (
                 <li key={sushi.id}>
-                  <CartaoSushi sushi={sushi} aoAbrir={() => setAberto(sushi)} />
+                  <CartaoSushi
+                    sushi={sushi}
+                    aoAbrir={() =>
+                      carregar('Preparando o sushi...', {
+                        aguardar: import('../sushi/CenaSushi3D'),
+                        aoTerminar: () => setAberto(sushi),
+                      })
+                    }
+                  />
                 </li>
               ))}
           </ul>
