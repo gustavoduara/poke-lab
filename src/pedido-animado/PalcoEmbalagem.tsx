@@ -1,156 +1,137 @@
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
-import embalagem from '../assets/embalagem.jpg'
+import { loja } from '../loja'
 
-// Todas as medidas abaixo estão em uma grade de 1932 x 1932 sobre a foto.
-const FOTO = 1932
-
-// Contornos usados para separar a foto em camadas.
-const TAMPA =
-  '1368,857 1668,613 1932,758 1932,1055 1568,1268 1366,1138 1366,976 1548,884 1561,873 1546,862'
-const FUNDO_DA_TAMPA =
-  '1368,855 1668,606 1940,748 1940,1085 1572,1292 1361,1156 1364,976 1548,884 1561,873 1546,862'
-const HASHIS =
-  '904,1685 932,1668 1466,1418 1524,1418 1562,1424 1838,1289 1872,1297 1888,1318 1887,1346 1682,1448 1714,1456 1682,1480 1030,1779 999,1782 905,1698'
-const FUNDO_DOS_HASHIS =
-  '893,1683 1462,1404 1838,1274 1884,1288 1904,1320 1900,1358 1712,1450 1732,1462 1692,1496 1032,1800 990,1800 892,1702'
-
-// Abertura do bowl na foto. A parte de baixo fica escondida pelas abas da caixa.
-const BOWL = { x: 806, y: 866, rx: 322, ryCima: 180, ryBaixo: 172 }
-
-const abertura = Array.from({ length: 90 }, (_, i) => {
-  const angulo = (i / 90) * Math.PI * 2
-  const x = BOWL.x + Math.cos(angulo) * BOWL.rx
-  const seno = Math.sin(angulo)
-  const y = BOWL.y + seno * (seno < 0 ? BOWL.ryCima : BOWL.ryBaixo)
-  const aba =
-    x < 715 ? 935 + (x - 470) * (193 / 245) - 5 : 1128 - (x - 715) * (262 / 651) - 5
-  return `${x.toFixed(1)},${Math.min(y, aba).toFixed(1)}`
-}).join(' ')
-
-// A imagem do poke é quadrada, vista de cima na mesma inclinação do bowl da foto.
-const LADO_DO_POKE = 706
+// A embalagem é desenhada em vetor, com as cores da loja. Medidas em uma grade de 704 x 720.
+const TOPO = '352,262 578,360 352,462 126,360'
+const FRENTE_ESQUERDA = '126,360 352,462 352,632 126,530'
+const FRENTE_DIREITA = '352,462 578,360 578,530 352,632'
+const ABA_ESQUERDA = '126,360 352,262 352,112 126,210'
+const ABA_DIREITA = '352,262 578,360 578,210 352,112'
+// Por cima da borda da frente, o poke fica escondido como dentro de uma caixa.
+const RECORTE_DO_POKE = '126,100 578,100 578,360 352,462 126,360'
 
 const firme = { damping: 200 }
 
 export default function PalcoEmbalagem({ pokeImageUrl }: { pokeImageUrl?: string }) {
   const quadro = useCurrentFrame()
   const { fps } = useVideoConfig()
+  const cores = loja.embalagem
 
   const entrada = spring({ frame: quadro, fps, config: firme, durationInFrames: 22 })
-  const tampa = spring({ frame: quadro - 18, fps, config: firme, durationInFrames: 24 })
+  const abas = spring({ frame: quadro - 14, fps, config: firme, durationInFrames: 22 })
+  const poke = spring({ frame: quadro - 18, fps, config: { damping: 15 }, durationInFrames: 24 })
   const selo = spring({
-    frame: quadro - 33,
+    frame: quadro - 40,
     fps,
     config: { damping: 18, stiffness: 190 },
     durationInFrames: 16,
   })
   const limitar = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
-  // Os hashis dão um pequeno ajuste e param.
-  const hashisX = interpolate(quadro, [20, 28, 35, 43], [30, -10, 4, 0], limitar)
-  const hashisY = interpolate(quadro, [20, 28, 35, 43], [-14, 5, -2, 0], limitar)
-  const brilho = interpolate(quadro, [34, 52], [1150, 2150], {
+  // Os hashis chegam, dão um pequeno ajuste e param.
+  const hashis = interpolate(quadro, [24, 34, 40, 46], [460, -14, 6, 0], limitar)
+  const brilho = interpolate(quadro, [40, 62], [-200, 900], {
     ...limitar,
     easing: Easing.inOut(Easing.ease),
   })
 
-  const deslocamento = `translate(${-78 * tampa} ${-58 * tampa})`
-
   return (
-    // O enquadramento deixa de fora a borda cortada da tampa quando ela se move.
-    <svg width="100%" height="100%" viewBox="20 120 1830 1872">
+    <svg width="100%" height="100%" viewBox="0 0 704 720">
       <defs>
-        <clipPath id="recorte-tampa">
-          <polygon points={TAMPA} />
+        <clipPath id="recorte-poke">
+          <polygon points={RECORTE_DO_POKE} />
         </clipPath>
-        <clipPath id="recorte-hashis">
-          <polygon points={HASHIS} />
-        </clipPath>
-        <clipPath id="recorte-bowl">
-          <polygon points={abertura} />
+        <clipPath id="recorte-frente">
+          <polygon points={FRENTE_ESQUERDA} />
+          <polygon points={FRENTE_DIREITA} />
         </clipPath>
         <linearGradient id="faixa-brilho" x1="0" x2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.7" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.45" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
         <filter id="desfoque" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="22" />
+          <feGaussianBlur stdDeviation="12" />
         </filter>
       </defs>
 
-      <g transform={`translate(${(1 - entrada) * -900} 0)`} opacity={Math.min(1, entrada * 1.6)}>
-        <image href={embalagem} width={FOTO} height={FOTO} />
-        {/* Cobre o lugar original das peças que se movem. */}
-        <polygon points={FUNDO_DA_TAMPA} fill="#f6f7f6" />
-        <polygon points={FUNDO_DOS_HASHIS} fill="#f5f6f5" />
+      <g transform={`translate(${(1 - entrada) * -520} 0)`} opacity={Math.min(1, entrada * 1.6)}>
+        <ellipse cx={366} cy={628} rx={270} ry={42} fill="#000" opacity={0.14} filter="url(#desfoque)" />
 
-        {pokeImageUrl && (
-          <g clipPath="url(#recorte-bowl)">
-            <rect width={FOTO} height={FOTO} fill="#ded8cc" />
-            <image
-              href={pokeImageUrl}
-              x={BOWL.x - LADO_DO_POKE / 2}
-              y={BOWL.y - LADO_DO_POKE / 2}
-              width={LADO_DO_POKE}
-              height={LADO_DO_POKE}
-            />
-            {/* Sombra por dentro da borda, para o poke parecer encaixado. */}
-            <polygon points={abertura} fill="none" stroke="#3b2f22" strokeOpacity="0.3" strokeWidth="26" />
-            <polygon points={abertura} fill="none" stroke="#e8e0d0" strokeWidth="9" />
-          </g>
-        )}
+        {/* abas de trás, que se levantam */}
+        <g transform={`translate(0 ${(1 - abas) * 120})`} opacity={abas}>
+          <polygon points={ABA_ESQUERDA} fill={cores.aba} stroke="#0002" strokeWidth={2} />
+          <polygon points={ABA_DIREITA} fill={cores.caixa} stroke="#0002" strokeWidth={2} />
+          <text
+            transform="translate(239 238) skewY(-23.4)"
+            textAnchor="middle"
+            fill={cores.letra}
+            fontFamily={cores.fonte}
+            fontSize={loja.nome.length > 10 ? 29 : 40}
+          >
+            {loja.nome}
+          </text>
+        </g>
 
-        {/* Sombra da tampa, que se afasta conforme ela sobe. */}
-        <ellipse
-          cx={1620 - 78 * tampa}
-          cy={1175}
-          rx={230}
-          ry={50}
-          fill="#000"
-          opacity={0.13 * tampa}
-          filter="url(#desfoque)"
-        />
-        <g transform={deslocamento}>
-          <image href={embalagem} width={FOTO} height={FOTO} clipPath="url(#recorte-tampa)" />
-          <g clipPath="url(#recorte-tampa)">
-            <rect
-              x={brilho}
-              y={450}
-              width={190}
-              height={1000}
-              fill="url(#faixa-brilho)"
-              transform={`rotate(18 ${brilho} 950)`}
-            />
+        <polygon points={TOPO} fill={cores.dentro} />
+
+        <g clipPath="url(#recorte-poke)">
+          <g transform={`translate(0 ${(1 - poke) * -150})`} opacity={Math.min(1, poke * 1.5)}>
+            {pokeImageUrl ? (
+              <image href={pokeImageUrl} x={160} y={165} width={384} height={384} />
+            ) : (
+              // sem 3D, um desenho simples do pote
+              <g transform="translate(352 358)">
+                <ellipse rx={150} ry={72} fill="#e9e2cf" />
+                {['#fa8a5c', '#ffb627', '#a4c46c', '#fa8a5c', '#4c8c4a'].map((cor, i) => (
+                  <ellipse key={i} cx={(i - 2) * 52} cy={(i % 2) * 22 - 12} rx={42} ry={24} fill={cor} />
+                ))}
+              </g>
+            )}
           </g>
         </g>
 
-        <g transform={`translate(${hashisX} ${hashisY})`}>
-          <image href={embalagem} width={FOTO} height={FOTO} clipPath="url(#recorte-hashis)" />
+        <polygon points={FRENTE_ESQUERDA} fill={cores.caixa} />
+        <polygon points={FRENTE_DIREITA} fill={cores.lado} />
+        <polyline points="126,360 352,462 578,360" fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={4} />
+        <text
+          transform="translate(239 506) skewY(24.3)"
+          textAnchor="middle"
+          fill={cores.letra}
+          fontFamily={cores.fonte}
+          fontSize={loja.nome.length > 10 ? 31 : 44}
+          fontWeight={800}
+        >
+          {loja.nome}
+        </text>
+        <g clipPath="url(#recorte-frente)">
+          <rect x={brilho} y={300} width={110} height={400} fill="url(#faixa-brilho)" transform={`rotate(18 ${brilho} 480)`} />
         </g>
 
-        {/* Selo de pedido fechado. */}
+        {/* hashis no envelope da loja */}
+        <g transform={`translate(${hashis} 0) translate(250 642) rotate(-9)`}>
+          <rect x={250} y={9} width={120} height={9} rx={4} fill="#d9b07a" />
+          <rect x={250} y={24} width={120} height={9} rx={4} fill="#c99c64" />
+          <rect width={290} height={42} rx={9} fill="#fff" stroke="#0000001f" strokeWidth={2} />
+          <text x={145} y={28} textAnchor="middle" fill="#16242e" fontFamily={cores.fonte} fontSize={22} fontWeight={700}>
+            {loja.nome}
+          </text>
+        </g>
+
+        {/* selo de pedido fechado */}
         <g
-          transform={`translate(1600 410) rotate(-8) scale(${selo})`}
+          transform={`translate(590 122) rotate(-8) scale(${selo})`}
           opacity={Math.min(1, selo * 2)}
           fontFamily="system-ui, sans-serif"
           textAnchor="middle"
         >
-          <circle r={215} fill="#00b4d8" opacity={0.22} filter="url(#desfoque)" />
-          <circle r={190} fill="#0f2942" />
-          <circle r={165} fill="none" stroke="#00b4d8" strokeWidth={9} strokeDasharray="14 12" />
-          <path
-            d="M -48 -62 L -14 -28 L 54 -98"
-            fill="none"
-            stroke="#00b4d8"
-            strokeWidth={24}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <text y={38} fill="#fff" fontSize={52} fontWeight={800}>
-            FÓRMULA
+          <circle r={92} fill="#0f2942" />
+          <circle r={79} fill="none" stroke={cores.detalhe} strokeWidth={4} strokeDasharray="7 6" />
+          <path d="M -23 -30 L -7 -14 L 26 -47" fill="none" stroke={cores.detalhe} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />
+          <text y={18} fill="#fff" fontSize={22} fontWeight={800}>
+            {cores.selo[0]}
           </text>
-          <text y={98} fill="#fff" fontSize={46} fontWeight={800}>
-            FINALIZADA
+          <text y={46} fill="#fff" fontSize={20} fontWeight={800}>
+            {cores.selo[1]}
           </text>
         </g>
       </g>

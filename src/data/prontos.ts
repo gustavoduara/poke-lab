@@ -8,6 +8,7 @@ export type PokePronto = {
   fundo: string // fundo da ilustração
   descricao: string
   selecao: Selecao
+  preco?: number // preço fechado; sem ele, vale a soma das escolhas
 }
 
 export const pokesProntos: PokePronto[] = [
@@ -72,3 +73,5 @@ export const pokesProntos: PokePronto[] = [
     },
   },
 ]
+
+export const prontoPorId = (id: string | undefined) => pokesProntos.find((p) => p.id === id)

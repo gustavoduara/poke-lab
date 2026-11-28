@@ -3,22 +3,23 @@ import { Link, useNavigate } from 'react-router'
 import BowlApresentacao from '../components/BowlApresentacao'
 import Capa from '../components/Capa'
 import CartaoPoke from '../components/CartaoPoke'
+import CartaoProduto from '../components/CartaoProduto'
+import Sacola from '../components/Sacola'
 import VitrinePoke from '../components/VitrinePoke'
-import { etapas, precoBase } from '../data/cardapio'
+import { precoAPartirDe } from '../data/cardapio'
+import type { Produto } from '../data/catalogo'
 import { moeda } from '../data/moeda'
-import { ingredientesDe } from '../data/pedido'
+import { ingredientesDe, totalDoCarrinho } from '../data/pedido'
+import { categorias } from '../data/produtos'
 import { pokesProntos, type PokePronto } from '../data/prontos'
+import { temPecas, type SushiProduto } from '../data/sushi'
 import { useCarrinho } from '../estado/carrinho'
-import { sushis, type SushiProduto } from '../data/sushi'
 import CartaoSushi from '../sushi/CartaoSushi'
 import VitrineSushi from '../sushi/VitrineSushi'
 import { carregar } from '../carregamento/carregar'
+import { loja } from '../loja'
 
-const totalDeIngredientes = etapas.reduce((soma, etapa) => soma + etapa.opcoes.length, 0)
-
-type Categoria = 'todos' | 'peixe' | 'sem-peixe'
-
-const semPeixe = (poke: PokePronto) => poke.selecao.proteina?.every((id) => id === 'tofu')
+const ID_DO_POKE = 'monte-seu-poke'
 
 // Compara textos sem diferenciar maiúsculas nem acentos.
 const simplificar = (texto: string) =>
@@ -27,10 +28,16 @@ const simplificar = (texto: string) =>
 export default function Inicio() {
   const [aberto, setAberto] = useState<PokePronto | null>(null)
   const [sushiAberto, setSushiAberto] = useState<SushiProduto | null>(null)
-  const [categoria, setCategoria] = useState<Categoria>('todos')
   const [busca, setBusca] = useState('')
-  const { setSelecao } = useCarrinho()
+  const [aviso, setAviso] = useState('')
+  const { itens, setSelecao, adicionarProduto } = useCarrinho()
   const navegar = useNavigate()
+  const unidades = itens.reduce((soma, item) => soma + item.quantidade, 0)
+
+  function montarDoZero() {
+    setSelecao({})
+    navegar('/montar')
+  }
 
   // O círculo enche enquanto o 3D do produto é baixado.
   function abrirPoke(poke: PokePronto) {
@@ -47,26 +54,39 @@ export default function Inicio() {
     })
   }
 
-  function montarDoZero() {
-    setSelecao({})
-    navegar('/montar')
+  function adicionar(produto: Produto) {
+    carregar('Colocando na sacola...', {
+      duracao: 500,
+      aoTerminar: () => {
+        adicionarProduto(produto.id)
+        setAviso(`${produto.nome} foi para a sacola.`)
+      },
+    })
   }
 
   const termo = simplificar(busca.trim())
-  const filtrando = categoria !== 'todos' || termo !== ''
-  const encontrados = pokesProntos.filter((poke) => {
-    if (categoria === 'sem-peixe' && !semPeixe(poke)) return false
-    if (categoria === 'peixe' && semPeixe(poke)) return false
-    const texto = [poke.nome, ...ingredientesDe(poke.selecao).map((item) => item.nome)]
-    return simplificar(texto.join(' ')).includes(termo)
-  })
+  const combina = (...textos: (string | undefined)[]) =>
+    simplificar(textos.filter(Boolean).join(' ')).includes(termo)
 
-  const secoes = filtrando
-    ? [{ titulo: 'Resultados', pokes: encontrados }]
-    : [
-        { titulo: 'Destaques', pokes: pokesProntos.slice(0, 2) },
-        { titulo: 'Mais sabores', pokes: pokesProntos.slice(2) },
-      ]
+  const pokes = pokesProntos.filter((poke) =>
+    combina(loja.tituloDoPoke, poke.nome, ...ingredientesDe(poke.selecao).map((i) => i.nome)),
+  )
+  const mostrarPoke = pokes.length > 0 || combina(loja.tituloDoPoke)
+  const filtradas = categorias.map((categoria) => ({
+    ...categoria,
+    itens: categoria.itens.filter((p) => combina(categoria.nome, p.nome, p.descricao)),
+  }))
+
+  // A seção de poke (null) entra no meio do cardápio, na posição que a loja escolher.
+  const secoes = [
+    ...filtradas.slice(0, loja.posicaoDoPoke),
+    null,
+    ...filtradas.slice(loja.posicaoDoPoke),
+  ].filter((secao) => (secao ? secao.itens.length > 0 : mostrarPoke))
+
+  function irPara(id: string) {
+    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }
 
   return (
     <>
@@ -89,102 +109,108 @@ export default function Inicio() {
               </svg>
             </span>
           </button>
-          {/* Com a janela de um poke aberta, este 3D sai para aliviar o aparelho. */}
+          {/* Com a janela de um produto aberta, este 3D sai para aliviar o aparelho. */}
           <div className="cena">{!aberto && !sushiAberto && <BowlApresentacao />}</div>
         </section>
 
-        <div className="filtros">
-          <label>
-            <span className="somente-leitor">Categorias</span>
-            <select
-              value={categoria}
-              onChange={(evento) => setCategoria(evento.target.value as Categoria)}
-            >
-              <option value="todos">CATEGORIAS</option>
-              <option value="peixe">Peixes e frutos do mar</option>
-              <option value="sem-peixe">Sem peixe</option>
-            </select>
-          </label>
+        <div className="barra-cardapio">
           <label className="busca">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
-            <span className="somente-leitor">Buscar por nome ou ingrediente</span>
+            <span className="somente-leitor">Buscar no cardápio</span>
             <input
               type="search"
-              placeholder="Busque por nome ou ingrediente"
+              placeholder="Buscar no cardápio"
               value={busca}
               onChange={(evento) => setBusca(evento.target.value)}
             />
           </label>
+          <div className="abas" role="group" aria-label="Categorias">
+            {secoes.map((secao) => (
+              <button
+                key={secao?.id ?? ID_DO_POKE}
+                type="button"
+                onClick={() => irPara(secao?.id ?? ID_DO_POKE)}
+              >
+                {secao?.nome ?? loja.tituloDoPoke}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {secoes.map((secao) => (
-          <section key={secao.titulo} className="secao">
-            <h2>{secao.titulo}</h2>
-            {secao.pokes.length === 0 ? (
-              <p className="suave">Nenhum poke pronto com esse filtro. Que tal montar o seu?</p>
-            ) : (
-              <ul className="produtos">
-                {secao.pokes.map((poke) => (
-                  <li key={poke.id}>
-                    <CartaoPoke poke={poke} aoAbrir={() => abrirPoke(poke)} />
-                  </li>
-                ))}
-              </ul>
+        <div className="com-sacola">
+          <div>
+            {secoes.length === 0 && <p className="suave secao">Nada encontrado com essa busca.</p>}
+            {secoes.map((secao) =>
+              secao ? (
+                <section key={secao.id} id={secao.id} className="secao">
+                  <h2>{secao.nome}</h2>
+                  {secao.nota && <p className="suave">{secao.nota}</p>}
+                  <ul className="produtos">
+                    {secao.itens.map((produto) => (
+                      <li key={produto.id}>
+                        {temPecas(produto) ? (
+                          <CartaoSushi sushi={produto} aoAbrir={() => abrirSushi(produto)} />
+                        ) : (
+                          <CartaoProduto produto={produto} aoAdicionar={() => adicionar(produto)} />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : (
+                <section key={ID_DO_POKE} id={ID_DO_POKE} className="secao">
+                  <h2>{loja.tituloDoPoke}</h2>
+                  <ul className="produtos">
+                    <li>
+                      <button type="button" className="produto" onClick={montarDoZero}>
+                        <span className="produto-corpo">
+                          <span className="produto-texto">
+                            <strong>Monte do zero</strong>
+                            <span className="produto-descricao">
+                              Pote vazio: escolha cada ingrediente e veja o poke aparecer em 3D.
+                            </span>
+                            <span className="produto-preco">
+                              A partir de <b>{moeda(precoAPartirDe)}</b>
+                            </span>
+                          </span>
+                          <span className="produto-foto vazio" aria-hidden="true">
+                            +
+                          </span>
+                        </span>
+                        <span className="produto-faixa escura">Começar a montar</span>
+                      </button>
+                    </li>
+                    {pokes.map((poke) => (
+                      <li key={poke.id}>
+                        <CartaoPoke poke={poke} aoAbrir={() => abrirPoke(poke)} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ),
             )}
-          </section>
-        ))}
+          </div>
+          <Sacola />
+        </div>
 
-        {!filtrando && (
-          <section className="secao">
-            <div className="titulo-com-link">
-              <h2>Sushi</h2>
-              <Link to="/sushi">Ver todos os sushis →</Link>
-            </div>
-            <ul className="produtos">
-              {sushis
-                .filter((sushi) => sushi.grupo === 'combinados')
-                .map((sushi) => (
-                  <li key={sushi.id}>
-                    <CartaoSushi sushi={sushi} aoAbrir={() => abrirSushi(sushi)} />
-                  </li>
-                ))}
-            </ul>
-          </section>
-        )}
-
-        <section className="secao">
-          <h2>Do seu jeito</h2>
-          <ul className="produtos">
-            <li>
-              <button type="button" className="produto" onClick={montarDoZero}>
-                <span className="produto-corpo">
-                  <span className="produto-texto">
-                    <strong>Monte do zero</strong>
-                    <span className="produto-descricao">
-                      Pote vazio, {totalDeIngredientes} ingredientes e a combinação que você
-                      quiser, aparecendo em 3D.
-                    </span>
-                    <span className="produto-preco">
-                      A partir de <b>{moeda(precoBase)}</b>
-                    </span>
-                  </span>
-                  <span className="produto-foto vazio" aria-hidden="true">
-                    +
-                  </span>
-                </span>
-                <span className="produto-faixa escura">Começar a montar</span>
-              </button>
-            </li>
-          </ul>
-        </section>
+        <p className="somente-leitor" role="status">
+          {aviso}
+        </p>
       </div>
 
-      {aberto && <VitrinePoke poke={aberto} aoFechar={() => setAberto(null)} />}
-      {sushiAberto && (
-        <VitrineSushi sushi={sushiAberto} aoFechar={() => setSushiAberto(null)} />
+      {unidades > 0 && (
+        <Link to="/carrinho" className="barra-sacola">
+          <span>
+            Ver sacola · {unidades} {unidades > 1 ? 'itens' : 'item'}
+          </span>
+          <b>{moeda(totalDoCarrinho(itens))}</b>
+        </Link>
       )}
+
+      {aberto && <VitrinePoke poke={aberto} aoFechar={() => setAberto(null)} />}
+      {sushiAberto && <VitrineSushi sushi={sushiAberto} aoFechar={() => setSushiAberto(null)} />}
     </>
   )
 }

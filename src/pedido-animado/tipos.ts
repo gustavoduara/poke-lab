@@ -1,13 +1,10 @@
 import { etapas } from '../data/cardapio'
-import { ehPoke, type PedidoConfirmado, type Selecao } from '../data/pedido'
+import { ehPoke, nomeDoItem, type PedidoConfirmado, type Selecao } from '../data/pedido'
 
 export type ItemResumo = {
   quantidade: number
-  base: string
-  proteinas: string[]
-  acompanhamentos: string[]
-  molho: string
-  crocantes: string[]
+  nome: string
+  linhas: { rotulo: string; valor: string }[] // uma por etapa preenchida
 }
 
 export type OrderSummary = {
@@ -32,11 +29,13 @@ export const defaultProps: PropsAnimacao = {
     itens: [
       {
         quantidade: 1,
-        base: 'Arroz gohan',
-        proteinas: ['Salmão', 'Atum'],
-        acompanhamentos: ['Manga', 'Abacate', 'Pepino', 'Edamame'],
-        molho: 'Tarê',
-        crocantes: ['Gergelim'],
+        nome: 'Poke',
+        linhas: [
+          { rotulo: 'Base', valor: 'Gohan' },
+          { rotulo: 'Proteína', valor: 'Salmão' },
+          { rotulo: 'Complementos', valor: 'Manga, Abacate, Pepino, Edamame' },
+          { rotulo: 'Molho', valor: 'Tarê' },
+        ],
       },
     ],
     total: 51.9,
@@ -44,11 +43,16 @@ export const defaultProps: PropsAnimacao = {
   pokeImageUrl: undefined,
 }
 
-const nomes = (selecao: Selecao, etapaId: string) =>
-  (selecao[etapaId] ?? []).map(
-    (id) =>
-      etapas.find((etapa) => etapa.id === etapaId)?.opcoes.find((o) => o.id === id)?.nome ?? id,
-  )
+const linhasDe = (selecao: Selecao) =>
+  etapas
+    .map((etapa) => ({
+      rotulo: etapa.titulo,
+      valor: etapa.opcoes
+        .filter((opcao) => selecao[etapa.id]?.includes(opcao.id))
+        .map((opcao) => opcao.nome)
+        .join(', '),
+    }))
+    .filter((linha) => linha.valor)
 
 export function resumirPedido(pedido: PedidoConfirmado): OrderSummary {
   return {
@@ -57,11 +61,8 @@ export function resumirPedido(pedido: PedidoConfirmado): OrderSummary {
     outrosItens: pedido.itens.reduce((soma, item) => soma + item.quantidade, 0) - 1,
     itens: pedido.itens.filter(ehPoke).map((item) => ({
       quantidade: item.quantidade,
-      base: nomes(item.selecao, 'base')[0] ?? '',
-      proteinas: nomes(item.selecao, 'proteina'),
-      acompanhamentos: nomes(item.selecao, 'complementos'),
-      molho: nomes(item.selecao, 'molho')[0] ?? '',
-      crocantes: nomes(item.selecao, 'crocante'),
+      nome: nomeDoItem(item),
+      linhas: linhasDe(item.selecao),
     })),
   }
 }

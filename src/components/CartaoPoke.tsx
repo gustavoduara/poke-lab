@@ -22,7 +22,7 @@ export default function CartaoPoke({
               .join(', ')}
           </span>
           <span className="produto-preco">
-            <b>{moeda(precoDoBowl(poke.selecao))}</b> · ver montagem em 3D
+            <b>{moeda(poke.preco ?? precoDoBowl(poke.selecao))}</b> · ver montagem em 3D
           </span>
         </span>
         <span className="produto-foto" style={{ background: poke.fundo }}>

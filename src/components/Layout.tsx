@@ -4,6 +4,7 @@ import Menu from './Menu'
 import { SemQuebrar } from './Protegido3D'
 import { escolherNivel, useNivel } from '../qualidade'
 import Marca from './Marca'
+import { loja } from '../loja'
 import TelaDeCarregamento from '../carregamento/Carregando'
 import { carregar } from '../carregamento/carregar'
 
@@ -31,7 +32,7 @@ export default function Layout() {
           <div className="cabecalho">
             <Link to="/" className="logo">
               <Marca tamanho={38} />
-              Poke Lab
+              {loja.nome}
             </Link>
             <Menu />
           </div>
@@ -53,7 +54,7 @@ export default function Layout() {
         </SemQuebrar>
       </main>
       <footer>
-        <p>Poke Lab é um restaurante fictício, criado como projeto de portfólio.</p>
+        <p>{loja.rodape}</p>
         <button
           type="button"
           className="modo-leve"

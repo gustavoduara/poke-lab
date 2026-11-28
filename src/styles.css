@@ -1767,3 +1767,196 @@ input[type='radio'] {
 .carregando-aqui .trilho {
   stroke: rgb(127 127 127 / 30%);
 }
+
+/* ===== cardápio com abas e sacola ===== */
+.barra-cardapio {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 20px -16px 0;
+  padding: 10px 16px 0;
+  border-bottom: 1px solid var(--linha);
+  background: var(--fundo);
+}
+
+.barra-cardapio .busca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.abas {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.abas button {
+  flex: none;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--suave);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.abas button:hover,
+.abas button:focus-visible {
+  border-bottom-color: var(--destaque);
+  color: var(--texto);
+}
+
+.com-sacola {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* a barra de abas fica presa no topo, então o título precisa de folga */
+.com-sacola .secao {
+  scroll-margin-top: 120px;
+}
+
+.com-sacola .produtos {
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--painel);
+}
+
+.item p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 4px 0 8px;
+  color: var(--suave);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.item strong {
+  display: block;
+}
+
+.item .produto-preco {
+  display: block;
+  margin-top: 6px;
+}
+
+.item button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--destaque);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sacola {
+  display: none;
+  position: sticky;
+  top: 130px;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  margin-top: 28px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--painel);
+}
+
+.sacola h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.sacola ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.sacola li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+  font-size: 0.9rem;
+}
+
+.sacola li .remover {
+  justify-self: start;
+  padding: 0;
+  font-size: 0.8rem;
+}
+
+.sacola .linha {
+  margin: 6px 0;
+}
+
+.sacola .botao {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.sacola-vazia {
+  padding: 28px 0;
+  color: var(--suave);
+  text-align: center;
+}
+
+.barra-sacola {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  background: var(--destaque);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (min-width: 960px) {
+  .com-sacola {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .sacola {
+    display: block;
+  }
+
+  .barra-sacola {
+    display: none;
+  }
+}
+
+.capa-arte.arte-sushi .miniatura-sushi,
+.capa-arte.arte-sushi svg {
+  flex: none;
+  width: 300px;
+  height: auto;
+  margin: 0 -20px;
+}

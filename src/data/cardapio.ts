@@ -1,16 +1,5 @@
-export type Ingrediente = {
-  id: string
-  nome: string
-  cor: string
-  preco: number
-}
-
-export type Etapa = {
-  id: string
-  titulo: string
-  maximo: number
-  opcoes: Ingrediente[]
-}
+import type { Etapa } from './tipos'
+import type { Selecao } from './pedido'
 
 export const precoBase = 24.9
 
@@ -18,6 +7,8 @@ export const etapas: Etapa[] = [
   {
     id: 'base',
     titulo: 'Base',
+    camada: 'base',
+    minimo: 1,
     maximo: 1,
     opcoes: [
       { id: 'gohan', nome: 'Arroz gohan', cor: '#f4efe2', preco: 0 },
@@ -28,6 +19,8 @@ export const etapas: Etapa[] = [
   {
     id: 'proteina',
     titulo: 'Proteína',
+    camada: 'proteina',
+    minimo: 1,
     maximo: 2,
     opcoes: [
       { id: 'salmao', nome: 'Salmão', cor: '#fa8a5c', preco: 9 },
@@ -39,6 +32,8 @@ export const etapas: Etapa[] = [
   {
     id: 'complementos',
     titulo: 'Complementos',
+    camada: 'complemento',
+    minimo: 0,
     maximo: 4,
     opcoes: [
       { id: 'manga', nome: 'Manga', cor: '#ffb627', preco: 2 },
@@ -52,16 +47,20 @@ export const etapas: Etapa[] = [
   {
     id: 'molho',
     titulo: 'Molho',
+    camada: 'molho',
+    minimo: 0,
     maximo: 1,
     opcoes: [
       { id: 'shoyu', nome: 'Shoyu', cor: '#4a2511', preco: 0 },
-      { id: 'tare', nome: 'Tarê', cor: '#7a3b12', preco: 0 },
-      { id: 'spicy', nome: 'Maionese spicy', cor: '#f08a4b', preco: 0 },
+      { id: 'tare', nome: 'Tarê', cor: '#7a3b12', preco: 0, consistencia: 'grosso' },
+      { id: 'spicy', nome: 'Maionese spicy', curto: 'Spicy', cor: '#f08a4b', preco: 0, consistencia: 'cremoso' },
     ],
   },
   {
     id: 'crocante',
     titulo: 'Crocante',
+    camada: 'crocante',
+    minimo: 0,
     maximo: 2,
     opcoes: [
       { id: 'gergelim', nome: 'Gergelim', cor: '#e8d6a8', preco: 1 },
@@ -70,3 +69,16 @@ export const etapas: Etapa[] = [
     ],
   },
 ]
+
+export const precoAPartirDe = precoBase
+
+// Quantas escolhas cada etapa aceita. Algumas lojas mudam isso conforme o tamanho.
+export const limites = (etapa: Etapa, _selecao: Selecao) => ({
+  minimo: etapa.minimo,
+  maximo: etapa.maximo,
+})
+
+export const precoDoPoke = (selecao: Selecao) =>
+  etapas
+    .flatMap((etapa) => etapa.opcoes.filter((opcao) => selecao[etapa.id]?.includes(opcao.id)))
+    .reduce((soma, item) => soma + item.preco, precoBase)

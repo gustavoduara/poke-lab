@@ -8,8 +8,8 @@ export type Estado = {
   itens: ItemCarrinho[]
   recebimento: Recebimento
   setRecebimento: (valor: Recebimento) => void
-  adicionar: (selecao: Selecao) => void
-  adicionarSushi: (sushiId: string) => void
+  adicionar: (selecao: Selecao, pronto?: string) => void
+  adicionarProduto: (produtoId: string) => void
   mudarQuantidade: (id: string, quantidade: number) => void
   remover: (id: string) => void
   // Último pedido finalizado. Fica só na memória, até recarregar a página.

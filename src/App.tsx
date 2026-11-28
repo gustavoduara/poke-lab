@@ -1,7 +1,6 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
 import Montador from './components/Montador'
-import Cardapio from './pages/Cardapio'
 import Inicio from './pages/Inicio'
 import Sobre from './pages/Sobre'
 import Carrinho from './pages/Carrinho'
@@ -18,7 +17,6 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Inicio />} />
-            <Route path="cardapio" element={<Cardapio />} />
             <Route path="montar" element={<Montador />} />
             <Route path="sushi" element={<Sushi />} />
             <Route path="sobre" element={<Sobre />} />

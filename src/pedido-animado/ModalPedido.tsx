@@ -6,7 +6,6 @@ import { SemQuebrar } from '../components/Protegido3D'
 import { suporta3D } from '../qualidade'
 import { CarregandoAqui } from '../carregamento/Carregando'
 import { DURACAO_EM_QUADROS, QUADROS_POR_SEGUNDO, resumirPedido } from './tipos'
-import embalagem from '../assets/embalagem.jpg'
 import { moeda } from '../data/moeda'
 import { descricaoDoItem, ehPoke, nomeDoItem, type PedidoConfirmado } from '../data/pedido'
 
@@ -16,7 +15,6 @@ type Props = { pedido: PedidoConfirmado; aoFechar: () => void }
 
 export default function ModalPedido({ pedido, aoFechar }: Props) {
   const janela = useRef<HTMLDialogElement>(null)
-  const [caixaCarregada, setCaixaCarregada] = useState(false)
   // undefined: ainda fotografando. null: não deu, então usa o bowl da foto.
   const [foto, setFoto] = useState<string | null | undefined>(suporta3D() ? undefined : null)
 
@@ -26,7 +24,7 @@ export default function ModalPedido({ pedido, aoFechar }: Props) {
     [orderSummary, foto],
   )
   const fotografar = useCallback((imagem: string) => setFoto(imagem), [])
-  const pronto = caixaCarregada && foto !== undefined
+  const pronto = foto !== undefined
 
   useEffect(() => {
     const elemento = janela.current
@@ -39,9 +37,6 @@ export default function ModalPedido({ pedido, aoFechar }: Props) {
   }, [])
 
   useEffect(() => {
-    const imagem = new Image()
-    imagem.onload = imagem.onerror = () => setCaixaCarregada(true)
-    imagem.src = embalagem
     // Se a foto do poke demorar demais, a animação começa sem ela.
     const limite = setTimeout(() => setFoto((atual) => (atual === undefined ? null : atual)), 8000)
     return () => clearTimeout(limite)

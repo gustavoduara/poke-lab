@@ -2,10 +2,11 @@ import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, DoubleSide, InstancedMesh, Mesh, Object3D, Vector2, Vector3 } from 'three'
 import { useAnimacao, useQueda } from './animacao'
 import { folha, grao, graoLeve, texturaFolha } from './bases'
+import { estilos, mix, salada } from './estilosBase'
 import { useNivel } from '../qualidade'
 import { RAIO_BASE, alturaBase, criarSorteio } from './terreno'
 
-export type TipoBase = 'gohan' | 'integral' | 'folhas'
+export type TipoBase = keyof typeof estilos
 
 // Lateral da base, rente à parte de dentro do pote [raio, altura].
 const lateral: [number, number][] = [
@@ -35,26 +36,17 @@ function pontoLateral(avanco: number) {
   return { raio: r0 + (r1 - r0) * parte, altura: y0 + (y1 - y0) * parte, normal }
 }
 
-const estilos = {
-  gohan: { fundo: '#e6dfcc', cores: ['#fffdf4', '#f4efe2', '#ebe4d0'] },
-  integral: { fundo: '#a98658', cores: ['#d8b988', '#c9a876', '#b08a57'] },
-  folhas: {
-    fundo: '#3c6a2a',
-    // Verdes de vários tons e algumas folhas roxas, como em um mix de verdade.
-    cores: ['#8fd13f', '#3f8a2c', '#6fb52f', '#5a2a45', '#b5e35a', '#2f6e28', '#7a3a55'],
-  },
-}
+type Parte = { folhas: boolean; cores: string[]; inicio: number; arco: number }
 
-export default function Base3D({ tipo }: { tipo: TipoBase }) {
+function Itens({ folhas: ehFolha, cores, inicio, arco }: Parte) {
   const ref = useRef<InstancedMesh>(null)
-  const ehFolha = tipo === 'folhas'
   const leve = useNivel() === 'leve'
+  const fracao = arco / (Math.PI * 2)
   // No modo leve há bem menos itens; eles ficam maiores para cobrir o mesmo espaço.
-  const noTopo = ehFolha ? (leve ? 85 : 120) : leve ? 850 : 2000
-  const naLateral = ehFolha ? (leve ? 140 : 300) : leve ? 550 : 1700
+  const noTopo = Math.round((ehFolha ? (leve ? 85 : 120) : leve ? 850 : 2000) * fracao)
+  const naLateral = Math.round((ehFolha ? (leve ? 140 : 300) : leve ? 550 : 1700) * fracao)
   const reforco = leve ? (ehFolha ? 1.15 : 1.4) : 1
   const quantidade = noTopo + naLateral
-  const { fundo, cores } = estilos[tipo]
 
   // Calcula posição, giro, tamanho e cor de cada grão ou folha.
   const itens = useMemo(() => {
@@ -62,7 +54,7 @@ export default function Base3D({ tipo }: { tipo: TipoBase }) {
     return Array.from({ length: quantidade }, (_, i) => {
       if (i >= noTopo) {
         const { raio, altura, normal } = pontoLateral(sortear())
-        const angulo = sortear() * Math.PI * 2
+        const angulo = inicio + sortear() * arco
         const fora = new Vector3(
           Math.cos(angulo) * normal.x,
           normal.y,
@@ -86,7 +78,7 @@ export default function Base3D({ tipo }: { tipo: TipoBase }) {
       }
       // A raiz quadrada espalha os itens por igual no círculo.
       const raio = Math.sqrt(sortear()) * (RAIO_BASE - (ehFolha ? 0.2 : 0.06))
-      const angulo = sortear() * Math.PI * 2
+      const angulo = inicio + sortear() * arco
       const objeto = new Object3D()
       const x = Math.cos(angulo) * raio
       const z = Math.sin(angulo) * raio
@@ -106,7 +98,7 @@ export default function Base3D({ tipo }: { tipo: TipoBase }) {
       objeto.updateMatrix()
       return { matriz: objeto.matrix.clone(), cor: new Color(cores[i % cores.length]) }
     })
-  }, [quantidade, noTopo, ehFolha, cores, reforco])
+  }, [quantidade, noTopo, ehFolha, cores, reforco, inicio, arco])
 
   // Uma única malha repetida desenha todos os itens, o que é leve para o navegador.
   useLayoutEffect(() => {
@@ -119,6 +111,29 @@ export default function Base3D({ tipo }: { tipo: TipoBase }) {
   const matrizes = useMemo(() => itens.map((item) => item.matriz), [itens])
   useQueda(ref, matrizes, { espalhamento: 0.6 })
 
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[ehFolha ? folha : leve ? graoLeve : grao, undefined, quantidade]}
+      dispose={null}
+      frustumCulled={false}
+      castShadow
+      receiveShadow
+    >
+      <meshPhysicalMaterial
+        map={ehFolha ? texturaFolha : null}
+        roughness={ehFolha ? 0.6 : 0.45}
+        clearcoat={leve ? 0 : ehFolha ? 0.15 : 0.35}
+        side={DoubleSide}
+      />
+    </instancedMesh>
+  )
+}
+
+export default function Base3D({ tipo }: { tipo: TipoBase }) {
+  const { fundo, cores, folhas, metade } = estilos[tipo]
+  // Na base dividida, um lado é arroz e o outro é de folhas.
+  const verdes = tipo === 'saladaGohan' ? salada : mix
   const monte = useRef<Mesh>(null)
   const abrirMonte = useCallback((tempo: number) => {
     // Começa depois que os primeiros grãos chegam ao fundo.
@@ -134,21 +149,14 @@ export default function Base3D({ tipo }: { tipo: TipoBase }) {
         <latheGeometry args={[perfilMonte, 64]} />
         <meshStandardMaterial color={fundo} roughness={0.9} side={DoubleSide} />
       </mesh>
-      <instancedMesh
-        ref={ref}
-        args={[ehFolha ? folha : leve ? graoLeve : grao, undefined, quantidade]}
-        dispose={null}
-        frustumCulled={false}
-        castShadow
-        receiveShadow
-      >
-        <meshPhysicalMaterial
-          map={ehFolha ? texturaFolha : null}
-          roughness={ehFolha ? 0.6 : 0.45}
-          clearcoat={leve ? 0 : ehFolha ? 0.15 : 0.35}
-          side={DoubleSide}
-        />
-      </instancedMesh>
+      {metade ? (
+        <>
+          <Itens folhas={false} cores={cores} inicio={0} arco={Math.PI} />
+          <Itens folhas cores={verdes} inicio={Math.PI} arco={Math.PI} />
+        </>
+      ) : (
+        <Itens key={tipo} folhas={folhas} cores={cores} inicio={0} arco={Math.PI * 2} />
+      )}
     </group>
   )
 }

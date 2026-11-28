@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { etapas, type Etapa } from '../data/cardapio'
-import { ingredientesDe, podeAdicionar, precoDoBowl } from '../data/pedido'
+import { etapas, limites } from '../data/cardapio'
+import type { Etapa } from '../data/tipos'
+import { etapaPendente, ingredientesDe, precoDoBowl, type Selecao } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
 import PreviaBowl from './PreviaBowl'
 import { carregar } from '../carregamento/carregar'
@@ -33,18 +34,31 @@ export default function Montador() {
     setAdicionado(false)
     setSelecao((atual) => {
       const marcados = atual[etapa.id] ?? []
+      const { maximo } = limites(etapa, atual)
       if (marcados.includes(id)) {
-        return { ...atual, [etapa.id]: marcados.filter((item) => item !== id) }
+        return aparar({ ...atual, [etapa.id]: marcados.filter((item) => item !== id) })
       }
-      if (etapa.maximo === 1) return { ...atual, [etapa.id]: [id] }
-      if (marcados.length >= etapa.maximo) return atual
-      return { ...atual, [etapa.id]: [...marcados, id] }
+      if (maximo === 1) return aparar({ ...atual, [etapa.id]: [id] })
+      if (marcados.length >= maximo) return atual
+      return aparar({ ...atual, [etapa.id]: [...marcados, id] })
     })
+  }
+
+  // Se uma escolha reduzir o limite de outra etapa, o que passou do limite sai.
+  function aparar(nova: Selecao) {
+    for (const etapa of etapas) {
+      const { maximo } = limites(etapa, nova)
+      if ((nova[etapa.id]?.length ?? 0) > maximo) {
+        nova = { ...nova, [etapa.id]: nova[etapa.id].slice(0, maximo) }
+      }
+    }
+    return nova
   }
 
   const escolhidos = ingredientesDe(selecao)
   const total = precoDoBowl(selecao)
-  const completo = podeAdicionar(selecao)
+  const pendente = etapaPendente(selecao)
+  const completo = !pendente
 
   function adicionarAoCarrinho(depois: 'continuar' | 'finalizar') {
     adicionar(selecao)
@@ -58,17 +72,22 @@ export default function Montador() {
       <div className="etapas">
         {etapas.map((etapa) => {
           const marcados = selecao[etapa.id] ?? []
+          const { minimo, maximo } = limites(etapa, selecao)
           return (
             <fieldset key={etapa.id}>
               <legend>
-                {etapa.titulo} <small>até {etapa.maximo}</small>
+                {etapa.titulo}{' '}
+                <small>
+                  {minimo === maximo ? `escolha ${maximo}` : `até ${maximo}`}
+                  {minimo > 0 && ' · obrigatório'}
+                </small>
               </legend>
               <div className="opcoes">
                 {etapa.opcoes.map((opcao) => {
                   const ativo = marcados.includes(opcao.id)
                   const bloqueado =
                     !!fechando ||
-                    (!ativo && etapa.maximo > 1 && marcados.length >= etapa.maximo)
+                    (!ativo && maximo > 1 && marcados.length >= maximo)
                   return (
                     <button
                       key={opcao.id}
@@ -134,7 +153,7 @@ export default function Montador() {
               Poke adicionado! <Link to="/carrinho">Ver carrinho</Link>
             </>
           ) : (
-            !completo && 'Escolha uma base e pelo menos uma proteína.'
+            pendente && `Falta escolher: ${pendente.titulo.toLowerCase()}.`
           )}
         </p>
       </aside>

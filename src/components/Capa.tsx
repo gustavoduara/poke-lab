@@ -2,12 +2,25 @@ import { Link } from 'react-router'
 import Menu from './Menu'
 import Miniatura from './Miniatura'
 import Marca from './Marca'
-import { moeda } from '../data/moeda'
-import { TAXA_ENTREGA, type Recebimento } from '../data/pedido'
+import MiniaturaSushi from '../sushi/MiniaturaSushi'
+import { loja, textoDaTaxa } from '../loja'
+import type { Recebimento } from '../data/pedido'
 import { pokesProntos } from '../data/prontos'
+import { gruposEm3D } from '../data/sushi'
 import { useCarrinho } from '../estado/carrinho'
 
-// Topo da página inicial: foto de capa ilustrada, identificação da loja e forma de entrega.
+// A capa é desenhada com as próprias ilustrações do cardápio, sem usar fotos.
+function Arte() {
+  if (loja.arteDaCapa === 'sushi') {
+    const pratos = gruposEm3D().flatMap((grupo) => grupo.itens)
+    return pratos.slice(0, 6).map((prato) => <MiniaturaSushi key={prato.id} sushi={prato} />)
+  }
+  return [...pokesProntos, ...pokesProntos.slice(0, 2)].map((poke, i) => (
+    <Miniatura key={i} selecao={poke.selecao} />
+  ))
+}
+
+// Topo da página inicial: capa ilustrada, identificação da loja e forma de entrega.
 export default function Capa() {
   const { recebimento, setRecebimento } = useCarrinho()
   const entrega = recebimento === 'entrega'
@@ -15,10 +28,8 @@ export default function Capa() {
   return (
     <>
       <header className="capa">
-        <div className="capa-arte" aria-hidden="true">
-          {[...pokesProntos, ...pokesProntos.slice(0, 2)].map((poke, i) => (
-            <Miniatura key={i} selecao={poke.selecao} />
-          ))}
+        <div className={`capa-arte arte-${loja.arteDaCapa}`} aria-hidden="true">
+          <Arte />
         </div>
 
         <div className="faixa-central capa-conteudo">
@@ -29,12 +40,12 @@ export default function Capa() {
           <div className="loja">
             <Marca className="loja-logo" tamanho={76} />
             <div className="loja-dados">
-              <h1>Poke Lab</h1>
-              <p>Rua dos Exemplos, 100 · Centro (endereço fictício)</p>
-              <p className="situacao">Aberto para pedidos de demonstração</p>
+              <h1>{loja.nome}</h1>
+              <p>{loja.endereco}</p>
+              <p className="situacao">{loja.situacao}</p>
             </div>
             <Link to="/sobre" className="loja-link">
-              Conheça o projeto
+              Mais informações
             </Link>
           </div>
         </div>
@@ -60,14 +71,8 @@ export default function Capa() {
             </select>
           </label>
           <p className="prazo" aria-live="polite">
-            <span>
-              {entrega
-                ? `Entrega em até 45 min · Taxa de ${moeda(TAXA_ENTREGA)}`
-                : 'Pronto em cerca de 20 min · Sem taxa'}
-            </span>
-            <strong>
-              {entrega ? 'O endereço é informado ao finalizar' : 'Retirada no balcão'}
-            </strong>
+            <span>{entrega ? `${loja.prazoEntrega} · ${textoDaTaxa()}` : loja.prazoRetirada}</span>
+            <strong>{entrega ? 'O endereço é informado ao finalizar' : 'Retirada no balcão'}</strong>
           </p>
         </div>
       </div>

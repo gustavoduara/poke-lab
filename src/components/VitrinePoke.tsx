@@ -50,7 +50,7 @@ export default function VitrinePoke({
   }, [pedido])
 
   function pedir() {
-    adicionar(poke.selecao)
+    adicionar(poke.selecao, poke.id)
     setPedido('fechando')
   }
 
@@ -111,7 +111,7 @@ export default function VitrinePoke({
             ))}
           </ul>
 
-          <p className="preco">{moeda(precoDoBowl(poke.selecao))}</p>
+          <p className="preco">{moeda(poke.preco ?? precoDoBowl(poke.selecao))}</p>
 
           {pedido === 'pronto' ? (
             <div className="vitrine-acoes" role="status">

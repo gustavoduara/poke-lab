@@ -5,16 +5,17 @@ import { composicao, totalDePecas, type SushiProduto } from '../data/sushi'
 type Props = { sushi: SushiProduto; aoAbrir: () => void }
 
 export default function CartaoSushi({ sushi, aoAbrir }: Props) {
-  const combinado = sushi.grupo === 'combinados'
+  const combinado = sushi.pecas.length > 1
   return (
     <button type="button" className="produto" onClick={aoAbrir}>
       <span className="produto-corpo">
         <span className="produto-texto">
           <strong>{sushi.nome}</strong>
           <span className="produto-descricao">
-            {combinado ? composicao(sushi) : sushi.descricao}
+            {sushi.descricao ?? composicao(sushi)}
           </span>
           <span className="produto-preco">
+            {sushi.aPartir && 'A partir de '}
             <b>{moeda(sushi.preco)}</b> · ver em 3D
           </span>
         </span>
@@ -23,7 +24,9 @@ export default function CartaoSushi({ sushi, aoAbrir }: Props) {
         </span>
       </span>
       <span className="produto-faixa" style={{ background: sushi.cor }}>
-        {combinado ? `${sushi.etiqueta} · ${totalDePecas(sushi)} peças` : sushi.etiqueta}
+        {sushi.destaque ? `${sushi.destaque} · ` : ''}
+        {combinado ? 'Combinado · ' : ''}
+        {totalDePecas(sushi)} peças em 3D
       </span>
     </button>
   )

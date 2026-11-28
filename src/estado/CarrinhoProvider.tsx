@@ -9,8 +9,10 @@ import {
 } from '../data/pedido'
 import { CarrinhoContext } from './carrinho'
 import { novoId } from './novoId'
+import { loja } from '../loja'
 
-const CHAVE = 'pokelab:carrinho'
+// Cada loja guarda o próprio carrinho.
+const CHAVE = `${loja.id}:carrinho`
 
 // O carrinho fica salvo no navegador. Se isso não for possível, o site funciona sem salvar.
 function carregar(): ItemCarrinho[] {
@@ -36,18 +38,18 @@ export default function CarrinhoProvider({ children }: { children: ReactNode }) 
     }
   }, [itens])
 
-  const adicionar = useCallback((nova: Selecao) => {
-    const item = { id: novoId(), selecao: nova, quantidade: 1 }
+  const adicionar = useCallback((nova: Selecao, pronto?: string) => {
+    const item = { id: novoId(), selecao: nova, pronto, quantidade: 1 }
     setItens((atual) => [...atual, item])
     setConfirmado(null)
   }, [])
 
-  // O mesmo sushi pedido de novo só aumenta a quantidade.
-  const adicionarSushi = useCallback((sushiId: string) => {
+  // O mesmo item do cardápio pedido de novo só aumenta a quantidade.
+  const adicionarProduto = useCallback((produtoId: string) => {
     setItens((atual) => {
-      const existente = atual.find((item) => item.sushi === sushiId)
+      const existente = atual.find((item) => item.produto === produtoId)
       if (!existente) {
-        return [...atual, { id: novoId(), selecao: {}, sushi: sushiId, quantidade: 1 }]
+        return [...atual, { id: novoId(), selecao: {}, produto: produtoId, quantidade: 1 }]
       }
       return atual.map((item) =>
         item === existente
@@ -83,7 +85,7 @@ export default function CarrinhoProvider({ children }: { children: ReactNode }) 
         recebimento,
         setRecebimento,
         adicionar,
-        adicionarSushi,
+        adicionarProduto,
         mudarQuantidade,
         remover,
         confirmado,

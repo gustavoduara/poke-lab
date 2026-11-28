@@ -16,6 +16,7 @@ import {
   texturaTofu,
 } from './proteinas'
 import { cuboManga, texturaManga } from './manga'
+import { receitasExtras } from './receitasExtras'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 type Trio = [number, number, number]
@@ -52,6 +53,7 @@ const fatiaAbacate = arco(Math.PI * 0.75, 0.24)
 const tiraRepolho = arco(Math.PI * 0.8, 0.09)
 
 export const receitas: Record<string, Receita> = {
+  ...receitasExtras,
   salmao: {
     quantidade: 12,
     altura: 0.11,

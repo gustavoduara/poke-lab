@@ -11,7 +11,7 @@ import Pote3D from './Pote3D'
 import Tampa3D from './Tampa3D'
 import Base3D, { type TipoBase } from './Base3D'
 import Porcao3D from './Porcao3D'
-import Molho3D, { type TipoMolho } from './Molho3D'
+import Molho3D from './Molho3D'
 import Crocante3D, { type TipoCrocante } from './Crocante3D'
 import Camada3D, { type Destino } from './Camada3D'
 import CameraGuiada, { POSICAO_INICIAL } from './CameraGuiada'
@@ -24,7 +24,7 @@ import {
   fatiasProteina,
 } from './terreno'
 import { useFatiasFixas } from './fatias'
-import { ingredientesDe, type Selecao } from '../data/pedido'
+import { idsDaCamada, ingredientesDe, type Selecao } from '../data/pedido'
 
 const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -56,11 +56,12 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
     setMexeu(false)
   }
 
-  const base = pedido.base?.[0] as TipoBase | undefined
-  const molho = pedido.molho?.[0] as TipoMolho | undefined
-  const crocantes = pedido.crocante ?? []
-  const proteinas = useFatiasFixas(pedido.proteina ?? [], fatiasProteina)
-  const complementos = useFatiasFixas(pedido.complementos ?? [], fatiasComplemento)
+  const base = idsDaCamada(pedido, 'base')[0] as TipoBase | undefined
+  const molho = idsDaCamada(pedido, 'molho')[0]
+  const dadosDoMolho = ingredientesDe(pedido).find((item) => item.id === molho)
+  const crocantes = idsDaCamada(pedido, 'crocante')
+  const proteinas = useFatiasFixas(idsDaCamada(pedido, 'proteina'), fatiasProteina)
+  const complementos = useFatiasFixas(idsDaCamada(pedido, 'complemento'), fatiasComplemento)
   const porcoes = [...proteinas, ...complementos]
   const fatiasOcupadas = porcoes.map((porcao) => porcao.fatia)
 
@@ -146,7 +147,7 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
 
         {molho && (
           <Camada3D key={molho} centro={[0, topo, 0]} destino={destino(molho, 0.7)}>
-            <Molho3D tipo={molho} fatias={fatiasOcupadas} temBase={!!base} />
+            <Molho3D molho={dadosDoMolho!} fatias={fatiasOcupadas} temBase={!!base} />
           </Camada3D>
         )}
 

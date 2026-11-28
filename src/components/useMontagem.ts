@@ -9,7 +9,7 @@ export function useMontagem(selecao: Selecao, intervalo = 750, inicio = 600) {
   const passos = useMemo(
     () =>
       etapas.flatMap((etapa) =>
-        (selecao[etapa.id] ?? []).map((id) => ({ etapa: etapa.id, id })),
+        (selecao[etapa.id] ?? []).map((id) => ({ etapa: etapa.id, camada: etapa.camada, id })),
       ),
     [selecao],
   )
@@ -18,7 +18,7 @@ export function useMontagem(selecao: Selecao, intervalo = 750, inicio = 600) {
   useEffect(() => {
     if (feitos >= passos.length) return
     // Depois do molho, espera a bisnaga terminar antes do próximo ingrediente.
-    const pausa = passos[feitos - 1]?.etapa === 'molho' ? 3200 : intervalo
+    const pausa = passos[feitos - 1]?.camada === 'molho' ? 3200 : intervalo
     const espera = setTimeout(() => setFeitos(feitos + 1), feitos ? pausa : inicio)
     return () => clearTimeout(espera)
   }, [feitos, passos, intervalo, inicio])

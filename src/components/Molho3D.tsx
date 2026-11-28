@@ -3,19 +3,12 @@ import { CatmullRomCurve3, Group, MathUtils, Mesh, TubeGeometry, Vector3 } from 
 import Bisnaga3D, { type EstiloBisnaga } from './Bisnaga3D'
 import { useAnimacao } from './animacao'
 import { alturaSuperficie } from './terreno'
+import type { Ingrediente } from '../data/tipos'
 
-export type TipoMolho = 'shoyu' | 'tare' | 'spicy'
-
-const estilos = {
-  shoyu: { cor: '#3b1c0d', espessura: 0.022, aspereza: 0.12, opacidade: 0.9 },
-  tare: { cor: '#6e320c', espessura: 0.032, aspereza: 0.15, opacidade: 1 },
-  spicy: { cor: '#f08a4b', espessura: 0.042, aspereza: 0.35, opacidade: 1 },
-}
-
-const bisnagas: Record<TipoMolho, EstiloBisnaga> = {
-  shoyu: { nome: 'SHOYU', corpo: '#2a140a', rotulo: '#f8fafc', letra: '#0f2942' },
-  tare: { nome: 'TARÊ', corpo: '#1c0d07', rotulo: '#0f2942', letra: '#ffffff' },
-  spicy: { nome: 'SPICY', corpo: '#e9763a', rotulo: '#fff4e4', letra: '#a8321a' },
+const consistencias = {
+  fino: { espessura: 0.022, aspereza: 0.12, opacidade: 0.9 },
+  grosso: { espessura: 0.032, aspereza: 0.15, opacidade: 1 },
+  cremoso: { espessura: 0.042, aspereza: 0.35, opacidade: 1 },
 }
 
 const SEGMENTOS = 900
@@ -30,11 +23,23 @@ const TOTAL = ENTRADA + DESPEJO + SAIDA
 const ALTURA_BICO = 0.36
 const INCLINACAO = -0.62 // radianos: o corpo da bisnaga pende para o lado
 
-type Props = { tipo: TipoMolho; fatias: number[]; temBase: boolean }
+type Props = { molho: Ingrediente; fatias: number[]; temBase: boolean }
 
 // Um fio de molho em zigue-zague, que sobe ao passar por cima dos ingredientes.
-export default function Molho3D({ tipo, fatias, temBase }: Props) {
-  const { cor, espessura, aspereza, opacidade } = estilos[tipo]
+export default function Molho3D({ molho, fatias, temBase }: Props) {
+  const consistencia = molho.consistencia ?? 'fino'
+  const { espessura, aspereza, opacidade } = consistencias[consistencia]
+  const cor = molho.cor
+  // Molhos cremosos usam bisnaga da própria cor; os demais, bisnaga escura.
+  const estiloDaBisnaga = useMemo<EstiloBisnaga>(
+    () => ({
+      nome: (molho.curto ?? molho.nome).toUpperCase(),
+      corpo: consistencia === 'cremoso' ? molho.cor : '#241008',
+      rotulo: '#f8fafc',
+      letra: '#16242e',
+    }),
+    [molho, consistencia],
+  )
   const bisnaga = useRef<Group>(null)
   const filete = useRef<Mesh>(null)
 
@@ -107,7 +112,7 @@ export default function Molho3D({ tipo, fatias, temBase }: Props) {
           opacity={opacidade}
         />
       </mesh>
-      <Bisnaga3D estilo={bisnagas[tipo]} ref={bisnaga} filete={filete} corMolho={cor} />
+      <Bisnaga3D estilo={estiloDaBisnaga} ref={bisnaga} filete={filete} corMolho={cor} />
     </>
   )
 }

@@ -16,13 +16,13 @@ export default function Carrinho() {
     return (
       <section className="conteudo texto centro">
         <h1>Seu carrinho está vazio</h1>
-        <p>Monte um poke ou escolha um sushi para começar o pedido.</p>
+        <p>Monte um poke ou escolha algo no cardápio para começar o pedido.</p>
         <div className="acoes">
           <Link to="/montar" className="botao">
             Montar meu poke
           </Link>
-          <Link to="/sushi" className="botao secundario">
-            Ver sushis
+          <Link to="/" className="botao secundario">
+            Ver o cardápio
           </Link>
         </div>
       </section>
@@ -36,7 +36,7 @@ export default function Carrinho() {
         {itens.map((item, i) => (
           <li key={item.id} className="cartao">
             <div className="linha">
-              <h2>{item.sushi ? nomeDoItem(item) : `Poke ${i + 1}`}</h2>
+              <h2>{item.produto || item.pronto ? nomeDoItem(item) : `Poke ${i + 1}`}</h2>
               <strong>{moeda(precoDoItem(item) * item.quantidade)}</strong>
             </div>
             <p>{descricaoDoItem(item)}</p>
@@ -74,8 +74,8 @@ export default function Carrinho() {
         <Link to="/montar" className="botao secundario">
           Montar outro poke
         </Link>
-        <Link to="/sushi" className="botao secundario">
-          Adicionar sushi
+        <Link to="/" className="botao secundario">
+          Voltar ao cardápio
         </Link>
         <Link to="/finalizar" className="botao">
           Continuar pedido

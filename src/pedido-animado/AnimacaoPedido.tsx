@@ -1,6 +1,7 @@
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion'
 import PalcoEmbalagem from './PalcoEmbalagem'
 import ResumoLateral from './ResumoLateral'
+import { loja } from '../loja'
 import { DURACAO_EM_QUADROS, defaultProps, type PropsAnimacao } from './tipos'
 
 // Barra ciano que acompanha o andamento da animação.
@@ -11,7 +12,7 @@ function Progresso() {
   })
   return (
     <div style={{ position: 'absolute', left: 0, bottom: 0, height: 10, width: '100%', background: '#dbe9f0' }}>
-      <div style={{ height: '100%', width: `${largura}%`, background: '#0096c7' }} />
+      <div style={{ height: '100%', width: `${largura}%`, background: loja.embalagem.rotulo }} />
     </div>
   )
 }

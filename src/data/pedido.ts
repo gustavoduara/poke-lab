@@ -1,18 +1,21 @@
-import { etapas, precoBase } from './cardapio'
-import { composicao, sushiPorId } from './sushi'
+import { etapas, limites, precoDoPoke } from './cardapio'
+import { produtoPorId } from './produtos'
+import { prontoPorId } from './prontos'
+import { composicao } from './sushi'
+import type { Camada } from './tipos'
 
 // Os ids escolhidos em cada etapa do montador.
 export type Selecao = Record<string, string[]>
 
 export type ItemCarrinho = {
   id: string
-  selecao: Selecao // vazia quando o item é sushi
-  sushi?: string // id do produto de sushi
+  selecao: Selecao // vazia quando o item não é um poke
+  produto?: string // id de um item do cardápio
+  pronto?: string // id de um poke pronto pedido sem mudanças
   quantidade: number
 }
 
 export const MAXIMO_POR_ITEM = 20
-export const TAXA_ENTREGA = 7
 
 export type Recebimento = 'entrega' | 'retirada'
 export type Pagamento = 'pix' | 'cartao' | 'dinheiro'
@@ -32,20 +35,30 @@ export const ingredientesDe = (selecao: Selecao) =>
     etapa.opcoes.filter((opcao) => selecao[etapa.id]?.includes(opcao.id)),
   )
 
-export const precoDoBowl = (selecao: Selecao) =>
-  ingredientesDe(selecao).reduce((soma, item) => soma + item.preco, precoBase)
+// O que foi escolhido em todas as etapas de uma mesma camada do pote.
+export const idsDaCamada = (selecao: Selecao, camada: Camada) =>
+  etapas.filter((etapa) => etapa.camada === camada).flatMap((etapa) => selecao[etapa.id] ?? [])
 
-export const ehPoke = (item: ItemCarrinho) => !item.sushi
+export const precoDoBowl = precoDoPoke
 
-export const precoDoItem = (item: ItemCarrinho) =>
-  item.sushi ? (sushiPorId(item.sushi)?.preco ?? 0) : precoDoBowl(item.selecao)
+export const ehPoke = (item: ItemCarrinho) => !item.produto
 
-export const nomeDoItem = (item: ItemCarrinho) =>
-  item.sushi ? (sushiPorId(item.sushi)?.nome ?? 'Sushi') : 'Poke'
+export function precoDoItem(item: ItemCarrinho) {
+  if (item.produto) return produtoPorId(item.produto)?.preco ?? 0
+  return prontoPorId(item.pronto)?.preco ?? precoDoBowl(item.selecao)
+}
+
+export function nomeDoItem(item: ItemCarrinho) {
+  if (item.produto) return produtoPorId(item.produto)?.nome ?? 'Item'
+  return prontoPorId(item.pronto)?.nome ?? 'Poke'
+}
 
 export function descricaoDoItem(item: ItemCarrinho) {
-  const sushi = item.sushi ? sushiPorId(item.sushi) : undefined
-  if (sushi) return composicao(sushi)
+  if (item.produto) {
+    const produto = produtoPorId(item.produto)
+    if (!produto) return ''
+    return produto.descricao ?? composicao(produto)
+  }
   return ingredientesDe(item.selecao)
     .map((ingrediente) => ingrediente.nome)
     .join(', ')
@@ -54,34 +67,38 @@ export function descricaoDoItem(item: ItemCarrinho) {
 export const totalDoCarrinho = (itens: ItemCarrinho[]) =>
   itens.reduce((soma, item) => soma + precoDoItem(item) * item.quantidade, 0)
 
-// Um poke precisa de pelo menos uma base e uma proteína.
-export const podeAdicionar = (selecao: Selecao) =>
-  Boolean(selecao.base?.length && selecao.proteina?.length)
+// Primeira etapa que ainda não tem o mínimo de escolhas.
+export const etapaPendente = (selecao: Selecao) =>
+  etapas.find((etapa) => (selecao[etapa.id]?.length ?? 0) < limites(etapa, selecao).minimo)
+
+export const podeAdicionar = (selecao: Selecao) => !etapaPendente(selecao)
 
 // Confere o que veio do navegador antes de usar.
 export function itemValido(valor: unknown): valor is ItemCarrinho {
   const item = valor as ItemCarrinho | null
-  return (
-    typeof item?.id === 'string' &&
-    Number.isInteger(item.quantidade) &&
-    item.quantidade >= 1 &&
-    item.quantidade <= MAXIMO_POR_ITEM &&
-    typeof item.selecao === 'object' &&
-    item.selecao !== null &&
-    (item.sushi === undefined ? pokeValido(item.selecao) : !!sushiPorId(item.sushi))
-  )
+  if (
+    typeof item?.id !== 'string' ||
+    !Number.isInteger(item.quantidade) ||
+    item.quantidade < 1 ||
+    item.quantidade > MAXIMO_POR_ITEM ||
+    typeof item.selecao !== 'object' ||
+    item.selecao === null
+  ) {
+    return false
+  }
+  if (item.produto !== undefined) return !!produtoPorId(item.produto)
+  if (!escolhasConhecidas(item.selecao)) return false
+  if (item.pronto !== undefined) return !!prontoPorId(item.pronto)
+  return podeAdicionar(item.selecao)
 }
 
-function pokeValido(selecao: Selecao) {
-  return (
-    Object.entries(selecao).every(([etapaId, ids]) => {
-      const etapa = etapas.find((e) => e.id === etapaId)
-      return (
-        !!etapa &&
-        Array.isArray(ids) &&
-        ids.length <= etapa.maximo &&
-        ids.every((id) => etapa.opcoes.some((opcao) => opcao.id === id))
-      )
-    }) && podeAdicionar(selecao)
-  )
-}
+const escolhasConhecidas = (selecao: Selecao) =>
+  Object.entries(selecao).every(([etapaId, ids]) => {
+    const etapa = etapas.find((e) => e.id === etapaId)
+    return (
+      !!etapa &&
+      Array.isArray(ids) &&
+      ids.length <= limites(etapa, selecao).maximo &&
+      ids.every((id) => etapa.opcoes.some((opcao) => opcao.id === id))
+    )
+  })

@@ -1,5 +1,6 @@
 import { useMemo, type Ref } from 'react'
 import { CanvasTexture, DoubleSide, Group, LatheGeometry, Mesh, SRGBColorSpace, Vector2 } from 'three'
+import { loja } from '../loja'
 
 const pontos = (lista: [number, number][]) => lista.map(([x, y]) => new Vector2(x, y))
 
@@ -27,7 +28,7 @@ export type EstiloBisnaga = {
   letra: string
 }
 
-// Rótulo próprio do Poke Lab, escrito duas vezes para aparecer de qualquer lado.
+// Rótulo próprio da loja, escrito duas vezes para aparecer de qualquer lado.
 function criarRotulo({ nome, rotulo, letra }: EstiloBisnaga) {
   const tela = document.createElement('canvas')
   tela.width = 1024
@@ -35,14 +36,14 @@ function criarRotulo({ nome, rotulo, letra }: EstiloBisnaga) {
   const ctx = tela.getContext('2d')!
   ctx.fillStyle = rotulo
   ctx.fillRect(0, 0, 1024, 256)
-  ctx.fillStyle = '#00b4d8'
+  ctx.fillStyle = loja.embalagem.detalhe
   ctx.fillRect(0, 0, 1024, 22)
   ctx.fillRect(0, 234, 1024, 22)
   ctx.textAlign = 'center'
   ctx.fillStyle = letra
   for (const x of [256, 768]) {
     ctx.font = '700 44px system-ui, sans-serif'
-    ctx.fillText('POKE LAB', x, 90)
+    ctx.fillText(loja.nome.toUpperCase(), x, 90, 440)
     ctx.font = '900 96px system-ui, sans-serif'
     ctx.fillText(nome, x, 190, 440)
   }

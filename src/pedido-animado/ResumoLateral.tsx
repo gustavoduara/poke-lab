@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion'
 import type { OrderSummary } from './tipos'
+import { loja } from '../loja'
 
 const INICIO = 15
 const PASSO = 3 // quadros entre um bloco e o próximo
@@ -31,13 +32,9 @@ function Entrada({
 export default function ResumoLateral({ orderSummary }: { orderSummary: OrderSummary }) {
   const [primeiro] = orderSummary.itens
   const outros = orderSummary.outrosItens ?? 0
-  const linhas = [
-    { rotulo: 'Base', valor: primeiro.base },
-    { rotulo: 'Proteína', valor: primeiro.proteinas.join(' + ') },
-    { rotulo: 'Acompanhamentos', valor: primeiro.acompanhamentos.join(', ') },
-    { rotulo: 'Molho', valor: primeiro.molho },
-    { rotulo: 'Crocantes', valor: primeiro.crocantes.join(', ') },
-  ].filter((linha) => linha.valor)
+  const { linhas } = primeiro
+  // Com muitas etapas, as linhas ficam mais compactas para caber no quadro.
+  const apertado = linhas.length > 5
 
   return (
     <div
@@ -58,20 +55,20 @@ export default function ResumoLateral({ orderSummary }: { orderSummary: OrderSum
             display: 'inline-block',
             padding: '10px 18px',
             borderRadius: 999,
-            background: '#00b4d8',
-            color: '#0f2942',
+            background: loja.embalagem.detalhe,
+            color: loja.embalagem.textoDoDetalhe,
             fontSize: 18,
             fontWeight: 800,
             letterSpacing: 1,
           }}
         >
-          FÓRMULA CONFIRMADA • POKE LAB
+          {loja.embalagem.confirmado} • {loja.nome.toUpperCase()}
         </span>
       </Entrada>
 
       <Entrada ordem={1}>
-        <h2 style={{ margin: '18px 0 6px', fontSize: 44, lineHeight: 1.08, color: '#0f2942' }}>
-          Seu Poke já vai para o preparo!
+        <h2 style={{ margin: '14px 0 6px', fontSize: apertado ? 34 : 44, lineHeight: 1.08, color: '#0f2942' }}>
+          Seu {primeiro.nome} já vai para o preparo!
         </h2>
         <p style={{ margin: 0, fontSize: 20, color: '#5b7185' }}>
           Pedido #{orderSummary.numero}
@@ -84,20 +81,20 @@ export default function ResumoLateral({ orderSummary }: { orderSummary: OrderSum
           <Entrada
             key={linha.rotulo}
             ordem={i + 2}
-            style={{ padding: '11px 0', borderTop: '2px solid #e6eef4' }}
+            style={{ padding: apertado ? '6px 0' : '11px 0', borderTop: '2px solid #e6eef4' }}
           >
             <div
               style={{
-                fontSize: 15,
+                fontSize: apertado ? 13 : 15,
                 fontWeight: 800,
                 letterSpacing: 1.5,
-                color: '#0096c7',
+                color: loja.embalagem.rotulo,
                 textTransform: 'uppercase',
               }}
             >
               {linha.rotulo}
             </div>
-            <div style={{ fontSize: 25, fontWeight: 700, lineHeight: 1.25, color: '#0f2942' }}>
+            <div style={{ fontSize: apertado ? 18 : 25, fontWeight: 700, lineHeight: 1.25, color: '#0f2942' }}>
               {linha.valor}
             </div>
           </Entrada>

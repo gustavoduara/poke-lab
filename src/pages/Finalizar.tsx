@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { moeda } from '../data/moeda'
-import { TAXA_ENTREGA, totalDoCarrinho, type Pagamento } from '../data/pedido'
+import { totalDoCarrinho, type Pagamento } from '../data/pedido'
+import { loja, textoDaTaxa } from '../loja'
 import { useCarrinho } from '../estado/carrinho'
 import { carregar } from '../carregamento/carregar'
 
@@ -31,7 +32,9 @@ export default function Finalizar() {
   }
 
   const subtotal = totalDoCarrinho(itens)
-  const taxa = recebimento === 'entrega' ? TAXA_ENTREGA : 0
+  // Quando a loja calcula a taxa pelo endereço, ela fica fora do total.
+  const taxa = recebimento === 'entrega' ? (loja.taxaEntrega ?? 0) : 0
+  const taxaACombinar = recebimento === 'entrega' && loja.taxaEntrega === null
   const total = subtotal + taxa
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -106,7 +109,7 @@ export default function Finalizar() {
                 checked={recebimento === 'entrega'}
                 onChange={() => setRecebimento('entrega')}
               />
-              Entrega (+ {moeda(TAXA_ENTREGA)})
+              Entrega ({textoDaTaxa()})
             </label>
             <label>
               <input
@@ -168,7 +171,7 @@ export default function Finalizar() {
             Subtotal <span>{moeda(subtotal)}</span>
           </p>
           <p className="linha">
-            Taxa de entrega <span>{moeda(taxa)}</span>
+            Taxa de entrega <span>{taxaACombinar ? 'a confirmar' : moeda(taxa)}</span>
           </p>
           <p className="linha subtotal">
             Total <strong>{moeda(total)}</strong>

@@ -17,7 +17,7 @@ type Props = { sushi: SushiProduto; aoFechar: () => void }
 export default function VitrineSushi({ sushi, aoFechar }: Props) {
   const janela = useRef<HTMLDialogElement>(null)
   const navegar = useNavigate()
-  const { adicionarSushi } = useCarrinho()
+  const { adicionarProduto } = useCarrinho()
   const [volta, setVolta] = useState(0) // muda para recriar a cena e ver de novo
   const [selado, setSelado] = useState(false)
   const [adicionado, setAdicionado] = useState(false)
@@ -68,7 +68,7 @@ export default function VitrineSushi({ sushi, aoFechar }: Props) {
         </div>
 
         <div className="vitrine-texto">
-          <p className="etiqueta">{sushi.etiqueta}</p>
+          <p className="etiqueta">{sushi.destaque ?? 'Visualização em 3D'}</p>
           <h2 id="titulo-sushi">{sushi.nome}</h2>
           <p className="suave">{sushi.descricao}</p>
           {fogo && (
@@ -94,7 +94,7 @@ export default function VitrineSushi({ sushi, aoFechar }: Props) {
                 carregar('Colocando na sacola...', {
                   duracao: 800,
                   aoTerminar: () => {
-                    adicionarSushi(sushi.id)
+                    adicionarProduto(sushi.id)
                     navegar('/finalizar', { state: { semTela: true } })
                   },
                 })
@@ -109,7 +109,7 @@ export default function VitrineSushi({ sushi, aoFechar }: Props) {
                 carregar('Colocando na sacola...', {
                   duracao: 800,
                   aoTerminar: () => {
-                    adicionarSushi(sushi.id)
+                    adicionarProduto(sushi.id)
                     setAdicionado(true)
                   },
                 })
