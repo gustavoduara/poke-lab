@@ -1,16 +1,15 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import BowlApresentacao from '../components/BowlApresentacao'
 import Capa from '../components/Capa'
 import CartaoPoke from '../components/CartaoPoke'
 import CartaoProduto from '../components/CartaoProduto'
 import Sacola from '../components/Sacola'
 import VitrinePoke from '../components/VitrinePoke'
-import { precoAPartirDe } from '../data/cardapio'
+import { etapas, precoAPartirDe } from '../data/cardapio'
 import type { Produto } from '../data/catalogo'
 import { moeda } from '../data/moeda'
 import { ingredientesDe, totalDoCarrinho } from '../data/pedido'
-import { categorias } from '../data/produtos'
+import { categorias, produtoPorId } from '../data/produtos'
 import { pokesProntos, type PokePronto } from '../data/prontos'
 import { temPecas, type SushiProduto } from '../data/sushi'
 import { useCarrinho } from '../estado/carrinho'
@@ -71,7 +70,15 @@ export default function Inicio() {
   const pokes = pokesProntos.filter((poke) =>
     combina(loja.tituloDoPoke, poke.nome, ...ingredientesDe(poke.selecao).map((i) => i.nome)),
   )
-  const mostrarPoke = pokes.length > 0 || combina(loja.tituloDoPoke)
+  // Buscar um ingrediente também leva ao montador.
+  const mostrarPoke =
+    pokes.length > 0 ||
+    combina(loja.tituloDoPoke, ...etapas.flatMap((etapa) => etapa.opcoes.map((opcao) => opcao.nome)))
+  const destaques = loja.destaques
+    .map(produtoPorId)
+    .filter((produto) => produto !== undefined)
+    .filter(temPecas)
+  const comFogo = produtoPorId(loja.chamadaComFogo)
   const filtradas = categorias.map((categoria) => ({
     ...categoria,
     itens: categoria.itens.filter((p) => combina(categoria.nome, p.nome, p.descricao)),
@@ -93,25 +100,48 @@ export default function Inicio() {
       <Capa />
 
       <div className="faixa-central">
-        <section className="chamadas" aria-label="Monte seu poke em 3D">
-          <button type="button" className="promo" onClick={montarDoZero}>
+        <section className="chamadas" aria-label="Destaques da casa">
+          {comFogo && temPecas(comFogo) && (
+            <button type="button" className="promo" onClick={() => abrirSushi(comFogo)}>
+              <span>
+                <small>Direto do maçarico</small>
+                <strong>veja o salmão flambar em 3D</strong>
+                <em>Ver o temaki flambado →</em>
+              </span>
+              <span className="promo-icone" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="56" height="56">
+                  <path
+                    d="M34 6c3 12 16 17 16 31a18 18 0 0 1-36 0c0-8 4-13 8-17 0 6 3 9 6 10-2-9 1-17 6-24Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </button>
+          )}
+          <button type="button" className="promo secundaria" onClick={montarDoZero}>
             <span>
-              <small>Monte do seu jeito e</small>
-              <strong>veja seu poke em 3D</strong>
+              <small>Monte do seu jeito</small>
+              <strong>seu poke em 3D</strong>
               <em>Começar com o pote vazio →</em>
             </span>
-            <span className="promo-icone" aria-hidden="true">
-              <svg viewBox="0 0 64 64" width="56" height="56">
-                <g fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M8 32h48c0 13-10 22-24 22S8 45 8 32Z" />
-                  <path d="M16 24c4-7 9-7 13 0M32 24c4-9 11-9 16 0M32 8v7" />
-                </g>
-              </svg>
-            </span>
           </button>
-          {/* Com a janela de um produto aberta, este 3D sai para aliviar o aparelho. */}
-          <div className="cena">{!aberto && !sushiAberto && <BowlApresentacao />}</div>
         </section>
+
+        {destaques.length > 0 && (
+          <section className="secao" aria-labelledby="titulo-destaques">
+            <h2 id="titulo-destaques">Destaques do sushi</h2>
+            <ul className="produtos">
+              {destaques.map((sushi) => (
+                <li key={sushi.id}>
+                  <CartaoSushi sushi={sushi} aoAbrir={() => abrirSushi(sushi)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <div className="barra-cardapio">
           <label className="busca">

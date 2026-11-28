@@ -3,6 +3,49 @@ import type { SushiProduto, TipoPeca } from '../data/sushi'
 
 // Uma peça vista de cima, desenhada em SVG, com o centro na origem.
 function desenho(tipo: TipoPeca): ReactNode {
+  if (tipo.startsWith('temaki')) {
+    const crocante = tipo === 'temakiHot' || tipo === 'temakiChefe'
+    const cor = tipo === 'temakiAtum' ? '#b3203a' : tipo === 'temakiCamarao' ? '#f7a374' : '#f57f45'
+    return (
+      <g transform="rotate(-32) scale(1.5)">
+        <path d="M -17 5 L 7 -11 L 11 9 Z" fill={crocante ? '#d58f34' : '#123020'} stroke="#ffffff22" />
+        <ellipse cx={9} cy={-1} rx={6} ry={10.5} fill="#f4efe2" />
+        <circle cx={10} cy={-5} r={3.6} fill={cor} />
+        <circle cx={11} cy={2} r={3.6} fill={cor} />
+        <circle cx={7} cy={5} r={2.6} fill="#fff6e2" />
+        {tipo.startsWith('temakiFlambado') && <circle cx={11} cy={-3} r={2} fill="#6b2604" />}
+        <circle cx={8} cy={-1} r={1.3} fill="#6fb546" />
+      </g>
+    )
+  }
+  if (tipo.startsWith('hot')) {
+    const doce = tipo === 'hotDoce'
+    return (
+      <g>
+        <circle r={11} fill="#d58f34" stroke="#8a4a10" strokeWidth={1.6} strokeDasharray="3 2" />
+        <circle r={6.5} fill={doce ? '#3a1c0c' : '#f4efe2'} />
+        <circle r={3.4} fill={doce ? '#d4283a' : tipo === 'hotRollCamarao' ? '#f7a374' : '#f57f45'} />
+        <path d="M -9 -4 L 7 -7 M -9 3 L 9 0" stroke={doce ? '#3b1a08' : '#6e300b'} strokeWidth={2} />
+      </g>
+    )
+  }
+  if (tipo === 'uramakiCapa' || tipo === 'uramakiFlambado' || tipo === 'joeFlambado') {
+    return (
+      <g>
+        <circle r={11} fill={tipo === 'joeFlambado' ? '#f57f45' : '#f4efe2'} />
+        <circle r={8.5} fill="#f57f45" />
+        <path d="M -6 -4 L 5 -6 M -7 2 L 7 0" stroke="#ffe3d0" strokeWidth={1.2} />
+        {tipo === 'uramakiCapa' ? (
+          <path d="M -6 5 Q 0 -2 6 4" fill="none" stroke="#7a2f10" strokeWidth={1.8} />
+        ) : (
+          <g fill="#6b2604" opacity={0.85}>
+            <circle cx={-3} cy={-2} r={2.8} />
+            <circle cx={4} cy={3} r={2.2} />
+          </g>
+        )}
+      </g>
+    )
+  }
   if (tipo.startsWith('nigiri')) {
     const cor = tipo === 'nigiriAtum' ? '#b3203a' : tipo === 'nigiriCamarao' ? '#f7a374' : '#f57f45'
     return (
@@ -20,11 +63,17 @@ function desenho(tipo: TipoPeca): ReactNode {
       </g>
     )
   }
-  if (tipo === 'sashimi') {
+  if (tipo.startsWith('sashimi')) {
     return (
       <g transform="rotate(-35)">
         <rect x={-6} y={-13} width={13} height={26} rx={4} fill="#f57f45" />
         <path d="M -5 -7 L 6 -3 M -5 0 L 6 4 M -5 7 L 6 11" stroke="#ffe3d0" strokeWidth={1.4} />
+        {tipo === 'sashimiFlambado' && (
+          <g fill="#6b2604" opacity={0.85}>
+            <circle cx={-1} cy={-6} r={3} />
+            <circle cx={2} cy={5} r={2.6} />
+          </g>
+        )}
       </g>
     )
   }
@@ -71,7 +120,7 @@ export default function MiniaturaSushi({ sushi }: { sushi: SushiProduto }) {
       if (tipo && pecas.length < 9) pecas.push(tipo)
     }
   }
-  const colunas = pecas.length <= 4 ? 2 : 3
+  const colunas = pecas.length === 1 ? 1 : pecas.length <= 4 ? 2 : 3
   const linhas = Math.ceil(pecas.length / colunas)
 
   return (
@@ -81,7 +130,7 @@ export default function MiniaturaSushi({ sushi }: { sushi: SushiProduto }) {
         const x = ((i % colunas) - (colunas - 1) / 2) * 28
         const y = (Math.floor(i / colunas) - (linhas - 1) / 2) * 25
         return (
-          <g key={i} transform={`translate(${x} ${y})`}>
+          <g key={i} transform={`translate(${x} ${y}) scale(${pecas.length === 1 ? 1.9 : 1})`}>
             {desenho(tipo)}
           </g>
         )

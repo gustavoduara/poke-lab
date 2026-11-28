@@ -1,6 +1,6 @@
 import MiniaturaSushi from './MiniaturaSushi'
 import { moeda } from '../data/moeda'
-import { composicao, totalDePecas, type SushiProduto } from '../data/sushi'
+import { composicao, contarPecas, totalDePecas, type SushiProduto } from '../data/sushi'
 
 type Props = { sushi: SushiProduto; aoAbrir: () => void }
 
@@ -26,7 +26,7 @@ export default function CartaoSushi({ sushi, aoAbrir }: Props) {
       <span className="produto-faixa" style={{ background: sushi.cor }}>
         {sushi.destaque ? `${sushi.destaque} · ` : ''}
         {combinado ? 'Combinado · ' : ''}
-        {totalDePecas(sushi)} peças em 3D
+        {contarPecas(totalDePecas(sushi))} em 3D
       </span>
     </button>
   )

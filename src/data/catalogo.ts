@@ -9,6 +9,20 @@ export type TipoPeca =
   | 'uramaki'
   | 'joe'
   | 'sashimi'
+  | 'sashimiFlambado'
+  | 'joeFlambado'
+  | 'uramakiCapa'
+  | 'uramakiFlambado'
+  | 'hotRoll'
+  | 'hotRollCamarao'
+  | 'hotDoce'
+  | 'temaki'
+  | 'temakiAtum'
+  | 'temakiCamarao'
+  | 'temakiHot'
+  | 'temakiFlambado'
+  | 'temakiFlambadoCamarao'
+  | 'temakiChefe'
 
 export type Peca = { tipo: TipoPeca; quantidade: number }
 

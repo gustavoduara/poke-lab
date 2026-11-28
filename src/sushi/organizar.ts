@@ -10,13 +10,14 @@ export type PecaNaTabua = {
 
 type Grupo = { tipo: TipoPeca; quantidade: number }
 
-const ehLonga = (tipo: TipoPeca) => tipo.startsWith('nigiri') || tipo === 'sashimi'
-const larguraDe = (tipo: TipoPeca) => (ehLonga(tipo) ? 0.66 : 0.76)
+const ehLonga = (tipo: TipoPeca) => tipo.startsWith('nigiri') || tipo.startsWith('sashimi')
+const ehCone = (tipo: TipoPeca) => tipo.startsWith('temaki')
+const larguraDe = (tipo: TipoPeca) => (ehCone(tipo) ? 1.85 : ehLonga(tipo) ? 0.66 : 0.76)
 
 // Nigiris e sashimis ficam atravessados, por isso a fileira deles é mais funda.
 const medirFileira = (fileira: Grupo[]) => ({
   largura: fileira.reduce((soma, g) => soma + g.quantidade * larguraDe(g.tipo), 0),
-  profundidade: fileira.some((g) => ehLonga(g.tipo)) ? 1.18 : 0.9,
+  profundidade: fileira.some((g) => ehCone(g.tipo)) ? 1.25 : fileira.some((g) => ehLonga(g.tipo)) ? 1.18 : 0.9,
 })
 
 // Todas as formas de dividir os tipos, na ordem, em fileiras (no máximo três).
@@ -72,7 +73,8 @@ export function organizar(sushi: SushiProduto) {
         semente: 700 + f * 97 + i * 13,
         posicao: [x + passo / 2, z + medidas[f].profundidade / 2],
         // As peças compridas ficam quase em pé na tábua, levemente inclinadas.
-        giro: ehLonga(tipo) ? Math.PI / 2 - 0.35 : (i % 3) * 0.5,
+        // O cone fica com a boca voltada um pouco para quem olha.
+        giro: ehCone(tipo) ? -0.55 : ehLonga(tipo) ? Math.PI / 2 - 0.35 : (i % 3) * 0.5,
       })
       x += passo
     })

@@ -5,7 +5,13 @@ export const loja = {
   id: 'temakeria',
   nome: 'Temakeria Lages',
   endereco: 'Avenida Marechal Floriano, 326 · Lages',
-  situacao: 'Aberto todos os dias, das 18h às 23h30',
+  // o aviso de aberto ou fechado fica em horario.ts
+  destaques: [
+    'temakis/temaki-de-salmao-flambado-180g',
+    'combinados/25-pecas-apaixonados-por-salmao',
+    'uramaki-especial/dragon-trufado-de-aspargos',
+  ],
+  chamadaComFogo: 'temakis/temaki-de-salmao-flambado-180g',
   prazoEntrega: 'Entrega e retirada',
   prazoRetirada: 'Retirada no balcão, sem taxa',
   taxaEntrega: null as number | null, // null: calculada pelo endereço
@@ -13,6 +19,7 @@ export const loja = {
   instagram: 'https://www.instagram.com/temakerialages/',
   sobre: [
     'Sushi e poke em Lages, com cardápio à la carte, entrega e retirada.',
+    'Aberto todos os dias, das 18h às 23h30.',
     'No montador de poke, cada ingrediente escolhido aparece no pote em 3D.',
   ],
   aviso: 'Demonstração: nenhum pedido é enviado nem cobrado. Itens e preços foram copiados do cardápio público em 28/11/2026 e precisam ser confirmados. As ilustrações não são fotos dos pratos.',

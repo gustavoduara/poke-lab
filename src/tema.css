@@ -62,3 +62,19 @@
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
 }
+
+/* aviso de loja fechada */
+.loja-dados .situacao.fechada::before {
+  background: #f87171;
+}
+
+/* a chamada do poke é a segunda, em tom claro */
+.promo.secundaria {
+  background: #fff;
+  border: 1px solid var(--linha);
+  color: var(--texto);
+}
+
+.promo.secundaria small {
+  color: #a84524;
+}

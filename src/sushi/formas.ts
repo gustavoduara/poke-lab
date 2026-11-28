@@ -4,6 +4,7 @@ import {
   Color,
   ConeGeometry,
   CylinderGeometry,
+  SphereGeometry,
   Matrix4,
   Object3D,
   SRGBColorSpace,
@@ -195,3 +196,50 @@ function criarTostado() {
 }
 
 export const texturaTostado = criarTostado()
+
+// Casquinha dourada do hot roll e do temaki crocante.
+export const texturaCasquinha = criarTextura(6007, (ctx, lado, sortear) => {
+  pintarFundo(ctx, lado, '#d58f34')
+  manchar(ctx, lado, sortear, 60, ['246,196,96', '160,88,20', '232,166,62'], 0.65)
+  pontilhar(ctx, lado, sortear, 2200, ['#f6cd7a', '#8a4a10', '#e9ac48'])
+})
+
+// Parede do hot roll, com a superfície irregular da fritura.
+function criarCasca(): BufferGeometry {
+  const forma = new CylinderGeometry(0.31, 0.31, 0.36, 56, 10, true)
+  const posicoes = forma.attributes.position
+  const ponto = new Vector3()
+  for (let i = 0; i < posicoes.count; i++) {
+    ponto.fromBufferAttribute(posicoes, i)
+    const angulo = Math.atan2(ponto.z, ponto.x)
+    const crosta =
+      1 + 0.045 * Math.sin(angulo * 9 + ponto.y * 31) * Math.sin(angulo * 14 - ponto.y * 19)
+    posicoes.setXYZ(i, ponto.x * crosta, ponto.y, ponto.z * crosta)
+  }
+  forma.computeVertexNormals()
+  return forma
+}
+
+export const casca = criarCasca()
+
+// Lâmina arredondada que cobre o topo de um rolinho.
+export const laminaDoRolinho = new SphereGeometry(1, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.34, 0.1, 0.34)
+
+export const COMPRIMENTO_DO_CONE = 1.15
+// A ponta do cone fica na origem e a boca, no alto.
+export const cone = new CylinderGeometry(0.34, 0.015, COMPRIMENTO_DO_CONE, 40, 1, true).translate(
+  0,
+  COMPRIMENTO_DO_CONE / 2,
+  0,
+)
+
+// Cubos do recheio na boca do cone [x, altura acima da boca, z, giro].
+export const recheioDoCone: [number, number, number, number][] = [
+  [-0.12, 0.07, 0.06, 0.3],
+  [0.12, 0.08, 0.07, 1.2],
+  [0, 0.14, 0.02, 2.1],
+  [-0.06, 0.08, -0.13, 3.4],
+  [0.04, 0.07, 0.16, 4.2],
+]
+
+export const bolinhoDeCamarao = new CylinderGeometry(0.055, 0.075, 0.36, 12)

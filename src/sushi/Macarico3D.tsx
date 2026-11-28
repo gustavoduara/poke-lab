@@ -33,7 +33,7 @@ export default function Macarico3D({ ref, chama, luz }: Props) {
         </mesh>
         <mesh position={[0.15, 0.58, 0]} rotation-z={Math.PI / 2} castShadow>
           <cylinderGeometry args={[0.07, 0.07, 0.08, 20]} />
-          <meshStandardMaterial color="#00b4d8" roughness={0.4} />
+          <meshStandardMaterial color="#d9663c" roughness={0.4} />
         </mesh>
         <mesh position-y={0.76}>
           <cylinderGeometry args={[0.09, 0.12, 0.14, 24]} />
@@ -42,11 +42,11 @@ export default function Macarico3D({ ref, chama, luz }: Props) {
         {/* refil de gás, com a faixa da marca */}
         <mesh position-y={1.28} castShadow>
           <cylinderGeometry args={[0.23, 0.23, 0.9, 32]} />
-          <meshPhysicalMaterial color="#0f2942" roughness={0.28} clearcoat={0.8} />
+          <meshPhysicalMaterial color="#141414" roughness={0.28} clearcoat={0.8} />
         </mesh>
         <mesh position-y={1.28}>
           <cylinderGeometry args={[0.234, 0.234, 0.2, 32, 1, true]} />
-          <meshStandardMaterial color="#00b4d8" roughness={0.45} />
+          <meshStandardMaterial color="#d9663c" roughness={0.45} />
         </mesh>
         <mesh position-y={1.74}>
           <sphereGeometry args={[0.23, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />

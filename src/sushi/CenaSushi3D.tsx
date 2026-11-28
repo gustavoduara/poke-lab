@@ -16,7 +16,7 @@ import { useVigiarContexto } from '../components/falha3d'
 import { useEconomia } from '../components/useEconomia'
 import { useNivel } from '../qualidade'
 import { useAnimacao } from '../components/animacao'
-import type { SushiProduto } from '../data/sushi'
+import { focoDoFogo, type SushiProduto } from '../data/sushi'
 import Macarico3D from './Macarico3D'
 import Peca from './Pecas'
 import { organizar, type PecaNaTabua } from './organizar'
@@ -86,11 +86,12 @@ function Roteiro({ alvos, marcas, inicio, aoTerminar }: PropsMacarico) {
 
       // Ponto em que o bico fica sobre a peça i; "avanco" percorre a fatia de ponta a ponta.
       const ponto = (indice: number, avanco: number) => {
-        const { posicao, giro } = alvos[indice]
-        const ao_longo = Math.sin(avanco * Math.PI * 3) * 0.34
+        const { tipo, posicao, giro } = alvos[indice]
+        const { frente, altura, alcance } = focoDoFogo[tipo]!
+        const ao_longo = frente + Math.sin(avanco * Math.PI * 3) * alcance
         return new Vector3(
           posicao[0] + Math.cos(giro) * ao_longo + 0.3,
-          0.87,
+          altura,
           posicao[1] - Math.sin(giro) * ao_longo,
         )
       }
@@ -181,7 +182,7 @@ type Props = { sushi: SushiProduto; aoMacaricar?: (terminou: boolean) => void }
 
 export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
   const { pecas, largura, profundidade } = useMemo(() => organizar(sushi), [sushi])
-  const alvos = useMemo(() => pecas.filter((peca) => peca.tipo === 'nigiriMacaricado'), [pecas])
+  const alvos = useMemo(() => pecas.filter((peca) => focoDoFogo[peca.tipo]), [pecas])
   const marcas = useRef<(MeshStandardMaterial | null)[]>([])
   const [tostando, setTostando] = useState(alvos.length > 0 && !semAnimacao)
   const [mexeu, setMexeu] = useState(false)
@@ -221,7 +222,7 @@ export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
               tipo={peca.tipo}
               semente={peca.semente}
               tostado={
-                peca.tipo === 'nigiriMacaricado'
+                focoDoFogo[peca.tipo]
                   ? (material: MeshStandardMaterial | null) => {
                       marcas.current[alvos.indexOf(peca)] = material
                     }

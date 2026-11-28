@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { moeda } from '../data/moeda'
-import { composicao, temMacarico, totalDePecas, type SushiProduto } from '../data/sushi'
+import { composicao, contarPecas, temMacarico, totalDePecas, type SushiProduto } from '../data/sushi'
 import { useCarrinho } from '../estado/carrinho'
 import Protegido3D from '../components/Protegido3D'
 import { suporta3D } from '../qualidade'
@@ -84,7 +84,7 @@ export default function VitrineSushi({ sushi, aoFechar }: Props) {
             ))}
           </ul>
           <p className="preco">
-            {moeda(sushi.preco)} <small>{totalDePecas(sushi)} peças</small>
+            {moeda(sushi.preco)} <small>{contarPecas(totalDePecas(sushi))}</small>
           </p>
           <div className="vitrine-acoes">
             <button

@@ -8,6 +8,7 @@ import type { Recebimento } from '../data/pedido'
 import { pokesProntos } from '../data/prontos'
 import { gruposEm3D } from '../data/sushi'
 import { useCarrinho } from '../estado/carrinho'
+import { useSituacaoDaLoja } from '../horario'
 
 // A capa é desenhada com as próprias ilustrações do cardápio, sem usar fotos.
 function Arte() {
@@ -24,6 +25,7 @@ function Arte() {
 export default function Capa() {
   const { recebimento, setRecebimento } = useCarrinho()
   const entrega = recebimento === 'entrega'
+  const situacao = useSituacaoDaLoja()
 
   return (
     <>
@@ -42,7 +44,7 @@ export default function Capa() {
             <div className="loja-dados">
               <h1>{loja.nome}</h1>
               <p>{loja.endereco}</p>
-              <p className="situacao">{loja.situacao}</p>
+              <p className={situacao.aberta ? 'situacao' : 'situacao fechada'}>{situacao.texto}</p>
             </div>
             <Link to="/sobre" className="loja-link">
               Mais informações
