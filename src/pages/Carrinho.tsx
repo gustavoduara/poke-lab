@@ -8,6 +8,9 @@ import {
   totalDoCarrinho,
 } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
+import Observacao from '../vendas/Observacao'
+import PedirDeNovo from '../vendas/PedirDeNovo'
+import Sugestoes from '../vendas/Sugestoes'
 
 export default function Carrinho() {
   const { itens, mudarQuantidade, remover } = useCarrinho()
@@ -16,6 +19,7 @@ export default function Carrinho() {
     return (
       <section className="conteudo texto centro">
         <h1>Seu carrinho está vazio</h1>
+        <PedirDeNovo />
         <p>Monte um poke ou escolha algo no cardápio para começar o pedido.</p>
         <div className="acoes">
           <Link to="/montar" className="botao">
@@ -40,6 +44,7 @@ export default function Carrinho() {
               <strong>{moeda(precoDoItem(item) * item.quantidade)}</strong>
             </div>
             <p>{descricaoDoItem(item)}</p>
+            <Observacao item={item} numero={i + 1} />
             <div className="linha">
               <div className="quantidade">
                 <button
@@ -67,6 +72,7 @@ export default function Carrinho() {
           </li>
         ))}
       </ul>
+      <Sugestoes />
       <p className="linha subtotal">
         Subtotal <strong>{moeda(totalDoCarrinho(itens))}</strong>
       </p>

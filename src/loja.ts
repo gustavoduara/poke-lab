@@ -18,6 +18,14 @@ export const loja = {
   aviso: 'Demonstração: nenhum pedido é enviado nem cobrado. Itens e preços foram copiados do cardápio público em 28/11/2026 e precisam ser confirmados. As ilustrações não são fotos dos pratos.',
   arteDaCapa: 'pokes' as 'pokes' | 'sushi',
   posicaoDoPoke: 0, // em que lugar do cardápio entra a seção de poke
+  // oferecidos na sacola, um por categoria que ainda falta no pedido
+  sugestoes: [
+    'bebidas/coca-cola-350ml',
+    'sobremesa/tortinha-chocolatuda',
+    'entradas/guioza-suina',
+    'bebidas/agua-mineral-500ml',
+    'entradas/edamame',
+  ],
   tituloDoPoke: 'Monte seu Poke e Pokes da Casa',
   embalagem: {
     caixa: '#fbfbf7',

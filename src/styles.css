@@ -2097,3 +2097,126 @@ input[type='radio'] {
     top: 0;
   }
 }
+
+/* ===== sorteio, link, sugestões, observação e último pedido ===== */
+.surpresa {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.surpresa p {
+  margin: 0;
+  color: var(--suave);
+}
+
+.compartilhar {
+  text-align: center;
+}
+
+.compartilhar input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.sugestoes {
+  margin: 20px 0;
+}
+
+.sugestoes h2 {
+  font-size: 1.1rem;
+}
+
+.sugestoes ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sugestoes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px dashed var(--linha);
+  border-radius: 12px;
+  background: var(--painel);
+}
+
+.sugestoes small {
+  display: block;
+}
+
+.sugestoes button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--destaque);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.observacao {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 10px;
+  font-size: 0.85rem;
+}
+
+.observacao input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.pedir-de-novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 16px 0;
+  padding: 16px 20px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--painel);
+  text-align: left;
+}
+
+.pedir-de-novo h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.pedir-de-novo p {
+  margin: 2px 0;
+  color: var(--suave);
+}
+
+.pedir-de-novo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* respiro entre o botão de observação e a quantidade */
+.cartao > .remover {
+  margin-bottom: 12px;
+  padding-left: 0;
+}

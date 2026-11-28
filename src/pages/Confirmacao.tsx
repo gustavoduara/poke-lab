@@ -52,6 +52,7 @@ export default function Confirmacao() {
               {item.quantidade}x {nomeDoItem(item)}
             </strong>
             <p>{descricaoDoItem(item)}</p>
+            {item.observacao && <p>Observação: {item.observacao}</p>}
           </li>
         ))}
       </ul>

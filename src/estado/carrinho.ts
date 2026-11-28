@@ -16,6 +16,9 @@ export type Estado = {
   adicionarProduto: (produtoId: string) => void
   mudarQuantidade: (id: string, quantidade: number) => void
   remover: (id: string) => void
+  mudarObservacao: (id: string, texto: string) => void
+  // Coloca na sacola uma cópia dos itens de um pedido anterior.
+  repetir: (itens: ItemCarrinho[]) => void
   // Último pedido finalizado. Fica só na memória, até recarregar a página.
   confirmado: PedidoConfirmado | null
   concluir: (pedido: PedidoConfirmado) => void

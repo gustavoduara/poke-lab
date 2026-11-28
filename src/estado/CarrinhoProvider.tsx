@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
+  MAXIMO_DA_OBSERVACAO,
   MAXIMO_POR_ITEM,
   itemValido,
   type ItemCarrinho,
@@ -9,6 +10,7 @@ import {
 } from '../data/pedido'
 import { CarrinhoContext } from './carrinho'
 import { novoId } from './novoId'
+import { guardarUltimoPedido } from '../vendas/ultimoPedido'
 import { semExtras, type Extras } from '../data/adicionais'
 import { loja } from '../loja'
 
@@ -49,7 +51,8 @@ export default function CarrinhoProvider({ children }: { children: ReactNode }) 
   // O mesmo item do cardápio pedido de novo só aumenta a quantidade.
   const adicionarProduto = useCallback((produtoId: string) => {
     setItens((atual) => {
-      const existente = atual.find((item) => item.produto === produtoId)
+      // Um item com observação não é somado a outro sem ela.
+      const existente = atual.find((item) => item.produto === produtoId && !item.observacao)
       if (!existente) {
         return [...atual, { id: novoId(), selecao: {}, produto: produtoId, quantidade: 1 }]
       }
@@ -73,7 +76,18 @@ export default function CarrinhoProvider({ children }: { children: ReactNode }) 
     setItens((atual) => atual.filter((item) => item.id !== id))
   }, [])
 
+  const mudarObservacao = useCallback((id: string, texto: string) => {
+    const observacao = texto.slice(0, MAXIMO_DA_OBSERVACAO) || undefined
+    setItens((atual) => atual.map((item) => (item.id === id ? { ...item, observacao } : item)))
+  }, [])
+
+  const repetir = useCallback((anteriores: ItemCarrinho[]) => {
+    setItens((atual) => [...atual, ...anteriores.map((item) => ({ ...item, id: novoId() }))])
+    setConfirmado(null)
+  }, [])
+
   const concluir = useCallback((pedido: PedidoConfirmado) => {
+    guardarUltimoPedido(pedido.itens)
     setConfirmado(pedido)
     setItens([])
   }, [])
@@ -94,6 +108,8 @@ export default function CarrinhoProvider({ children }: { children: ReactNode }) 
         remover,
         confirmado,
         concluir,
+        mudarObservacao,
+        repetir,
       }}
     >
       {children}

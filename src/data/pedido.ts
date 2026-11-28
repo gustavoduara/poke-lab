@@ -15,9 +15,11 @@ export type ItemCarrinho = {
   pronto?: string // id de um poke pronto pedido sem mudanças
   extras?: Extras // adicionais e finalização de um poke
   quantidade: number
+  observacao?: string // recado para a cozinha
 }
 
 export const MAXIMO_POR_ITEM = 20
+export const MAXIMO_DA_OBSERVACAO = 140
 
 export type Recebimento = 'entrega' | 'retirada'
 export type Pagamento = 'pix' | 'cartao' | 'dinheiro'
@@ -86,6 +88,10 @@ export const podeAdicionar = (selecao: Selecao) => !etapaPendente(selecao)
 // Confere o que veio do navegador antes de usar.
 export function itemValido(valor: unknown): valor is ItemCarrinho {
   const item = valor as ItemCarrinho | null
+  const recado: unknown = item?.observacao
+  if (recado !== undefined && (typeof recado !== 'string' || recado.length > MAXIMO_DA_OBSERVACAO)) {
+    return false
+  }
   if (
     typeof item?.id !== 'string' ||
     !Number.isInteger(item.quantidade) ||

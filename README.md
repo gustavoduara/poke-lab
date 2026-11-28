@@ -6,6 +6,9 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 
 ## O que tem
 
+- "Me surpreenda": poke sorteado dentro das regras da loja, com opção de desfazer
+- Link para compartilhar o poke montado (funciona para quem tiver acesso ao site)
+- Sugestões na sacola, observação por item e "Pedir de novo", guardado só no aparelho
 - Cardápio completo com abas por categoria, busca e sacola ao lado
 - Pokes da Casa com preço fechado e montagem em 3D
 - Montador com as regras da loja: Tradicional (1 proteína, terra ou mar) ou Big Poke (2 proteínas, preço fechado), base, até 4 acompanhamentos, molho, chips e top
@@ -17,6 +20,8 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 
 ## Antes de publicar, confirmar com a loja
 
+- [ ] Quais itens oferecer em "Que tal acrescentar?" (lista em `src/loja.ts`)
+- [ ] Se as observações dos itens podem ser atendidas pela cozinha
 - [ ] Autorização para usar nome, marca e cardápio
 - [ ] Arquivo oficial da logo (a marca atual é desenhada por código) e fotos próprias
 - [ ] Itens e preços, copiados do cardápio público em 28/11/2026
