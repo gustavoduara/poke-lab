@@ -2077,3 +2077,9 @@ input[type='radio'] {
   align-items: center;
   gap: 12px;
 }
+
+/* respiro entre o botão de observação e a quantidade */
+.cartao > .remover {
+  margin-bottom: 12px;
+  padding-left: 0;
+}
