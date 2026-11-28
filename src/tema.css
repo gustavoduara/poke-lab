@@ -1,1 +1,64 @@
-/* Cores próprias de cada loja entram aqui, por cima de styles.css. */
+/* Temakeria Lages: branco e preto, como a marca, com toques de salmão. */
+:root {
+  --fundo: #f7f7f8;
+  --texto: #1d1d1f;
+  --suave: #63636b;
+  --linha: #e6e6e9;
+  --destaque: #141414;
+  --palco: radial-gradient(circle at 50% 45%, #4a4a4e 0%, #28282b 45%, #121214 100%);
+  font-family: Poppins, system-ui, sans-serif;
+}
+
+/* a capa imita o prato azul-claro usado nas fotos da loja */
+.capa {
+  background: radial-gradient(circle at 70% 40%, #bcd9da 0%, #86adb0 70%, #6d9498 100%);
+}
+
+.capa::after {
+  background: linear-gradient(90deg, rgba(8, 8, 10, 0.72), rgba(8, 8, 10, 0.12) 75%);
+}
+
+.capa-arte.arte-sushi {
+  justify-content: flex-end;
+  opacity: 0.95;
+}
+
+.loja-logo {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #050505;
+}
+
+.logo {
+  color: #141414;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.promo {
+  background:
+    repeating-linear-gradient(125deg, transparent 0 90px, rgba(255, 255, 255, 0.05) 90px 93px),
+    linear-gradient(105deg, #0b0b0c, #2c2c30);
+}
+
+.promo small {
+  color: #f2a784;
+}
+
+.promo-icone {
+  color: #141414;
+}
+
+.anel .arco {
+  stroke: #d9663c;
+}
+
+.carrinho span {
+  background: #d9663c;
+}
+
+/* o item atual do menu precisa continuar legível sobre a capa */
+.capa nav a.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}

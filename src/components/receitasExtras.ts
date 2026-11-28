@@ -106,7 +106,7 @@ const tiras = (quantidade: number, cores: string[], escala: Trio, brilho = 0.55)
 const lascas = (quantidade: number, cores: string[], escala: Trio) =>
   porcao(quantidade, escala[1], 0.8, camada(lasca, cores, escala, { brilho: 0.75 }))
 
-export const receitasExtras: Record<string, Receita> = {
+const receitas: Record<string, Receita> = {
   // proteínas
   salmaoSelado: peixe(cuboSalmao, texturaSalmao, ['#e7b184', '#d59a72', '#f0c196']),
   salmaoGrelhado: peixe(cuboSalmao, grelhado, ['#e8935f', '#d87f4e', '#f0a572'], cobertura('#fbf6e8', [0.07, 0.04, 0.07])),
@@ -259,4 +259,10 @@ export const receitasExtras: Record<string, Receita> = {
     0.5,
     camada(cubo, ['#7a1540', '#8e1c4c', '#640f34'], [0.16, 0.13, 0.16], { brilho: 0.3, molhado: true }),
   ),
+}
+
+// O mesmo desenho serve quando os cogumelos entram como complemento.
+export const receitasExtras: Record<string, Receita> = {
+  ...receitas,
+  shimeji: receitas.cogumelos,
 }

@@ -1,32 +1,25 @@
-# Poke Lab
+# Temakeria Lages · proposta de site
 
-Site de um restaurante de poke com um montador de bowl: a pessoa escolhe cada ingrediente e vê o pedido sendo montado. O objetivo é que essa montagem aconteça em **3D**.
+Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a Temakeria Lages (branch `temakeria`).
 
-## Situação atual
+**É uma demonstração:** nenhum pedido é enviado nem cobrado.
 
-- [x] Base do projeto (React, TypeScript e Vite)
-- [x] Cardápio com limite por etapa e cálculo do preço
-- [x] Bowl em 3D de plástico transparente que gira (arraste para ver de outros ângulos)
-- [x] Bases em 3D: arroz gohan, arroz integral e mix de folhas
-- [x] Proteínas em 3D: salmão, atum, camarão e tofu
-- [x] Complementos em 3D: manga, abacate, pepino, edamame, cenoura e repolho roxo
-- [x] Molhos em 3D: shoyu, tarê e maionese spicy
-- [x] Crocantes em 3D: gergelim, nori e couve crispy
-- [x] Animação: ingredientes caindo no bowl e molho sendo despejado
-- [x] Clique no pote para separar as camadas na vertical, com o nome de cada ingrediente
-- [x] Giro livre com o mouse e tampa fechando o poke ao ir para o carrinho
-- [x] Formas e texturas próprias, feitas por código, para salmão, atum, camarão, tofu, manga, arroz e folhas
-- [ ] Modelos 3D detalhados para os demais ingredientes
-- [x] Páginas do restaurante: início, cardápio, montador e sobre
-- [x] Página inicial com pokes prontos que se montam em 3D e podem ser personalizados
-- [x] Carrinho com quantidades, salvo no navegador
-- [x] Finalização do pedido (simulada): entrega ou retirada, forma de pagamento e confirmação
-- [x] Animação do pedido finalizado, feita com Remotion, com o poke montado dentro da embalagem
-- [x] Bisnaga em 3D aplicando o molho
-- [x] Sushi: peças avulsas e combinados em 3D, com maçarico animado
-- [x] Tela de carregamento com a logo e círculo de progresso
+## O que tem
 
-O restaurante, o cardápio e os preços são fictícios. Nenhum pedido é enviado ou cobrado, e não há servidor: o carrinho fica salvo apenas no navegador.
+- Cardápio completo com abas por categoria, busca e sacola ao lado
+- Monte seu Poke em 3D com as opções da loja: proteína (define o preço), base, 4 complementos, molho e cortesia
+- Peças de sushi em 3D nos itens em que o desenho corresponde ao prato
+- Tela de carregamento com a marca, pedido simulado e animação da embalagem
+
+## Antes de publicar, confirmar com a loja
+
+- [ ] Autorização para usar nome, marca e cardápio
+- [ ] Arquivo oficial da logo (a marca atual é desenhada por código) e fotos próprias
+- [ ] Itens e preços, copiados do cardápio público em 28/11/2026
+- [ ] "Tarê de maracujá" aparece duas vezes na lista de molhos da página atual
+- [ ] Adicionais pagos do poke, que ainda não estão no montador
+- [ ] Taxa de entrega, hoje exibida como "a confirmar"
+- [ ] Como os pedidos reais serão recebidos (sistema atual, WhatsApp ou outro)
 
 ## Celulares
 
