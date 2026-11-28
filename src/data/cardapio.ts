@@ -150,17 +150,32 @@ export const limites = (etapa: Etapa, selecao: Selecao) =>
     ? { minimo: 2, maximo: 2 }
     : { minimo: etapa.minimo, maximo: etapa.maximo }
 
+// No Big, cada proteína cobra só a diferença para a mais simples da mesma linha.
+const acrescimoNoBig = (opcao: Ingrediente) =>
+  Math.round((opcao.preco - (opcao.nome.startsWith('Terra') ? 48.9 : 56.9)) * 100) / 100
+
+// O salmão empanado não aparece entre as proteínas do Big.
+export const disponivel = (etapa: Etapa, id: string, selecao: Selecao) =>
+  !(etapa.id === 'proteina' && ehBig(selecao) && id === 'salmaoEmpanado')
+
 export function precoDoPoke(selecao: Selecao) {
   const big = ehBig(selecao)
   return etapas
-    .filter((etapa) => !(big && etapa.id === 'proteina'))
-    .flatMap((etapa) => etapa.opcoes.filter((opcao) => selecao[etapa.id]?.includes(opcao.id)))
-    .reduce((soma, item) => soma + item.preco, big ? PRECO_DO_BIG : 0)
+    .flatMap((etapa) =>
+      etapa.opcoes
+        .filter((opcao) => selecao[etapa.id]?.includes(opcao.id))
+        .map((opcao) => (big && etapa.id === 'proteina' ? acrescimoNoBig(opcao) : opcao.preco)),
+    )
+    .reduce((soma, preco) => soma + preco, big ? PRECO_DO_BIG : 0)
 }
 
 // Texto de preço ao lado de cada opção do montador.
 export function rotuloDoPreco(etapa: Etapa, opcao: Ingrediente, selecao: Selecao) {
   if (etapa.id === 'tamanho') return opcao.id === 'big' ? moeda(PRECO_DO_BIG) : ''
-  if (etapa.id === 'proteina') return ehBig(selecao) ? '' : moeda(opcao.preco)
+  if (etapa.id === 'proteina') {
+    if (!ehBig(selecao)) return moeda(opcao.preco)
+    if (!disponivel(etapa, opcao.id, selecao)) return 'só no Tradicional'
+    return acrescimoNoBig(opcao) > 0 ? `+ ${moeda(acrescimoNoBig(opcao))}` : ''
+  }
   return opcao.preco > 0 ? `+ ${moeda(opcao.preco)}` : ''
 }

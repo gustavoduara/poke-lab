@@ -9,6 +9,9 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 - Cardápio completo com abas por categoria, busca e sacola ao lado
 - Pokes da Casa com preço fechado e montagem em 3D
 - Montador com as regras da loja: Tradicional (1 proteína, terra ou mar) ou Big Poke (2 proteínas, preço fechado), base, até 4 acompanhamentos, molho, chips e top
+- Adicionais pagos com quantidade (também nos Pokes da Casa) e finalização: shoyu, hashi, wasabi e gengibre
+- Oniguiri em 3D, mostrando a embalagem abrindo e a alga envolvendo o arroz
+- Aviso de aberto ou fechado: terça a domingo, das 18h às 22h30
 - Peças de sushi em 3D nos itens em que o desenho corresponde ao prato
 - Tela de carregamento com a marca, pedido simulado e animação da embalagem
 
@@ -18,9 +21,13 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 - [ ] Arquivo oficial da logo (a marca atual é desenhada por código) e fotos próprias
 - [ ] Itens e preços, copiados do cardápio público em 28/11/2026
 - [ ] Acompanhamentos: a descrição fala em 3 (Tradicional) e 5 (Big), mas o pedido atual aceita até 4 nos dois
-- [ ] Acréscimo de proteínas especiais no Big Poke, hoje sem acréscimo
+- [ ] Adicionais: conferidos no poke Terra, no Big e no Makai 2.0; confirmar nos demais. O 3D não desenha os adicionais
+- [ ] Quinoa extra e molho Coco fresh extra aparecem sem preço na página e ficaram de fora
+- [ ] Como a embalagem do oniguiri abre de verdade; a animação é uma ilustração
+- [ ] Descrição dos oniguiris Atum Spicy e Salmão com cream cheese
+- [ ] Folgas e feriados, que o aviso de horário ainda não considera
 - [ ] Molho Bilabong: aparece nos pokes Pupu, mas não na lista do montador atual
-- [ ] Adicionais pagos, opção sem base, shoyu, hashi, wasabi e gengibre ainda não estão no montador
+- [ ] Opção sem base, sachês extras de shoyu e tarê, adicional de wasabi e gengibre e campo de observações ainda não estão no montador
 - [ ] Patyni (hambúrguer) ficou de fora
 - [ ] Taxa de entrega, hoje exibida como "a confirmar"
 - [ ] Como os pedidos reais serão recebidos (sistema atual, WhatsApp ou outro)

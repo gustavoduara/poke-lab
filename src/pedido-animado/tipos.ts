@@ -1,4 +1,5 @@
 import { etapas } from '../data/cardapio'
+import { adicionaisEscolhidos } from '../data/adicionais'
 import { ehPoke, nomeDoItem, type PedidoConfirmado, type Selecao } from '../data/pedido'
 
 export type ItemResumo = {
@@ -54,6 +55,15 @@ const linhasDe = (selecao: Selecao) =>
     }))
     .filter((linha) => linha.valor)
 
+// No quadro cabem poucos adicionais; o resto aparece como contagem.
+function linhaDeAdicionais(extras: Parameters<typeof adicionaisEscolhidos>[0]) {
+  const escolhidos = adicionaisEscolhidos(extras)
+  if (escolhidos.length === 0) return []
+  const nomes = escolhidos.slice(0, 2).map((item) => `${item.quantidade}x ${item.nome}`)
+  const resto = escolhidos.length - nomes.length
+  return [{ rotulo: 'Adicionais', valor: nomes.join(', ') + (resto > 0 ? ` e mais ${resto}` : '') }]
+}
+
 export function resumirPedido(pedido: PedidoConfirmado): OrderSummary {
   return {
     numero: pedido.numero,
@@ -62,7 +72,10 @@ export function resumirPedido(pedido: PedidoConfirmado): OrderSummary {
     itens: pedido.itens.filter(ehPoke).map((item) => ({
       quantidade: item.quantidade,
       nome: nomeDoItem(item),
-      linhas: linhasDe(item.selecao),
+      linhas: [
+        ...linhasDe(item.selecao),
+        ...linhaDeAdicionais(item.extras),
+      ],
     })),
   }
 }

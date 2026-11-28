@@ -15,8 +15,12 @@ import { pokesProntos, type PokePronto } from '../data/prontos'
 import { temPecas, type SushiProduto } from '../data/sushi'
 import { useCarrinho } from '../estado/carrinho'
 import CartaoSushi from '../sushi/CartaoSushi'
+import CartaoOniguiri from '../oniguiri/CartaoOniguiri'
+import MiniaturaOniguiri from '../oniguiri/MiniaturaOniguiri'
+import VitrineOniguiri, { type Oniguiri } from '../oniguiri/VitrineOniguiri'
 import VitrineSushi from '../sushi/VitrineSushi'
 import { carregar } from '../carregamento/carregar'
+import { semExtras } from '../data/adicionais'
 import { loja } from '../loja'
 
 const ID_DO_POKE = 'monte-seu-poke'
@@ -25,17 +29,21 @@ const ID_DO_POKE = 'monte-seu-poke'
 const simplificar = (texto: string) =>
   texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
+const ehOniguiri = (produto: Produto): produto is Oniguiri => !!produto.oniguiri
+
 export default function Inicio() {
   const [aberto, setAberto] = useState<PokePronto | null>(null)
   const [sushiAberto, setSushiAberto] = useState<SushiProduto | null>(null)
+  const [oniguiriAberto, setOniguiriAberto] = useState<Oniguiri | null>(null)
   const [busca, setBusca] = useState('')
   const [aviso, setAviso] = useState('')
-  const { itens, setSelecao, adicionarProduto } = useCarrinho()
+  const { itens, setSelecao, setExtras, adicionarProduto } = useCarrinho()
   const navegar = useNavigate()
   const unidades = itens.reduce((soma, item) => soma + item.quantidade, 0)
 
   function montarDoZero() {
     setSelecao({ tamanho: ['tradicional'] })
+    setExtras(semExtras())
     navegar('/montar')
   }
 
@@ -51,6 +59,13 @@ export default function Inicio() {
     carregar('Preparando o sushi...', {
       aguardar: import('../sushi/CenaSushi3D'),
       aoTerminar: () => setSushiAberto(sushi),
+    })
+  }
+
+  function abrirOniguiri(produto: Oniguiri) {
+    carregar('Preparando o oniguiri...', {
+      aguardar: import('../oniguiri/CenaOniguiri3D'),
+      aoTerminar: () => setOniguiriAberto(produto),
     })
   }
 
@@ -84,6 +99,9 @@ export default function Inicio() {
     ...filtradas.slice(loja.posicaoDoPoke),
   ].filter((secao) => (secao ? secao.itens.length > 0 : mostrarPoke))
 
+  // O primeiro oniguiri do cardápio ilustra a chamada.
+  const vitrineDoOniguiri = categorias.flatMap((c) => c.itens).find(ehOniguiri)
+
   function irPara(id: string) {
     document.getElementById(id)?.scrollIntoView({ block: 'start' })
   }
@@ -110,8 +128,19 @@ export default function Inicio() {
             </span>
           </button>
           {/* Com a janela de um produto aberta, este 3D sai para aliviar o aparelho. */}
-          <div className="cena">{!aberto && !sushiAberto && <BowlApresentacao />}</div>
+          <div className="cena">{!aberto && !sushiAberto && !oniguiriAberto && <BowlApresentacao />}</div>
         </section>
+
+        {vitrineDoOniguiri && (
+          <button type="button" className="faixa-oniguiri" onClick={() => abrirOniguiri(vitrineDoOniguiri)}>
+            <MiniaturaOniguiri sabor={vitrineDoOniguiri.oniguiri} />
+            <span>
+              <small>Sugestão da casa</small>
+              <strong>Oniguiri: veja como abrir</strong>
+              <em>A alga fica separada do arroz e chega crocante →</em>
+            </span>
+          </button>
+        )}
 
         <div className="barra-cardapio">
           <label className="busca">
@@ -150,7 +179,9 @@ export default function Inicio() {
                   <ul className="produtos">
                     {secao.itens.map((produto) => (
                       <li key={produto.id}>
-                        {temPecas(produto) ? (
+                        {ehOniguiri(produto) ? (
+                          <CartaoOniguiri produto={produto} aoAbrir={() => abrirOniguiri(produto)} />
+                        ) : temPecas(produto) ? (
                           <CartaoSushi sushi={produto} aoAbrir={() => abrirSushi(produto)} />
                         ) : (
                           <CartaoProduto produto={produto} aoAdicionar={() => adicionar(produto)} />
@@ -210,6 +241,9 @@ export default function Inicio() {
       )}
 
       {aberto && <VitrinePoke poke={aberto} aoFechar={() => setAberto(null)} />}
+      {oniguiriAberto && (
+        <VitrineOniguiri produto={oniguiriAberto} aoFechar={() => setOniguiriAberto(null)} />
+      )}
       {sushiAberto && <VitrineSushi sushi={sushiAberto} aoFechar={() => setSushiAberto(null)} />}
     </>
   )

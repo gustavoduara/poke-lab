@@ -3,14 +3,16 @@ export const loja = {
   id: 'okidelivery',
   nome: 'Oki Delivery',
   endereco: 'Rua Jerônimo Coelho, 49 · Centro, Lages - SC',
-  situacao: 'Delivery e take away',
-  prazoEntrega: 'Entrega em até 55 min',
+  // o aviso de aberto ou fechado fica em horario.ts
+  prazoEntrega: 'Entrega em 45 a 55 min',
   prazoRetirada: 'Retirada no balcão, sem taxa',
   taxaEntrega: null as number | null, // null: calculada pelo endereço
   rodape: 'Oki Delivery · versão de demonstração do novo site. Os pedidos não são enviados.',
   instagram: 'https://www.instagram.com/okidelivery/',
   sobre: [
     'Poke, sushi e oniguiri para entrega ou retirada. OKI, muito mais sabor!',
+    'A loja se apresenta como a primeira casa especializada em poke da região.',
+    'Terça a domingo, das 18h às 22h30.',
     'No montador de poke, cada ingrediente escolhido aparece no pote em 3D.',
   ],
   aviso: 'Demonstração: nenhum pedido é enviado nem cobrado. Itens e preços foram copiados do cardápio público em 28/11/2026 e precisam ser confirmados. As ilustrações não são fotos dos pratos.',
@@ -18,11 +20,12 @@ export const loja = {
   posicaoDoPoke: 0, // em que lugar do cardápio entra a seção de poke
   tituloDoPoke: 'Monte seu Poke e Pokes da Casa',
   embalagem: {
-    caixa: '#f6f1dc',
-    lado: '#ded8bf',
-    dentro: '#b9b199',
-    aba: '#fdf9e8',
-    letra: '#0d0d0d',
+    caixa: '#fbfbf7',
+    lado: '#e3e3da',
+    dentro: '#bcbbae',
+    aba: '#ffffff',
+    letra: '#146c6e',
+    seloDaCaixa: 'MUITO MAIS SABOR • ',
     fonte: "'Archivo Black', sans-serif",
     detalhe: '#46d877',
     textoDoDetalhe: '#0d0d0d',

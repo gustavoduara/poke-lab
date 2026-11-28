@@ -1,5 +1,7 @@
 // Ferramentas para escrever o cardápio de produtos.
 
+import type { IdDoSabor } from '../oniguiri/sabores'
+
 export type TipoPeca =
   | 'nigiriSalmao'
   | 'nigiriAtum'
@@ -21,6 +23,7 @@ export type Produto = {
   destaque?: string // texto da faixa colorida
   cor?: string
   pecas?: Peca[] // quando existe, o item tem visualização em 3D
+  oniguiri?: IdDoSabor // oniguiri com a abertura da embalagem em 3D
 }
 
 export type Categoria = { id: string; nome: string; nota?: string; itens: Produto[] }

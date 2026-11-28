@@ -52,3 +52,8 @@
 .carrinho span {
   background: #1f9d4d;
 }
+
+/* aviso de loja fechada */
+.loja-dados .situacao.fechada::before {
+  background: #f87171;
+}

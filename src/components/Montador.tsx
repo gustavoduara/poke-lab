@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { etapas, limites, rotuloDoPreco } from '../data/cardapio'
+import { disponivel, etapas, limites, rotuloDoPreco } from '../data/cardapio'
+import { precoDosExtras, semExtras } from '../data/adicionais'
+import PainelDeExtras from './PainelDeExtras'
 import type { Etapa } from '../data/tipos'
 import { etapaPendente, ingredientesDe, precoDoBowl, type Selecao } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
@@ -9,7 +11,7 @@ import { carregar } from '../carregamento/carregar'
 import { moeda } from '../data/moeda'
 
 export default function Montador() {
-  const { selecao, setSelecao, adicionar } = useCarrinho()
+  const { selecao, setSelecao, extras, setExtras, adicionar } = useCarrinho()
   const [adicionado, setAdicionado] = useState(false)
   // Enquanto a tampa fecha, guarda o que fazer depois.
   const [fechando, setFechando] = useState<'continuar' | 'finalizar' | null>(null)
@@ -27,8 +29,9 @@ export default function Montador() {
     return () => {
       clearTimeout(espera)
       setSelecao({ tamanho: ['tradicional'] })
+      setExtras(semExtras())
     }
-  }, [fechando, navegar, setSelecao])
+  }, [fechando, navegar, setSelecao, setExtras])
 
   function alternar(etapa: Etapa, id: string) {
     setAdicionado(false)
@@ -48,20 +51,21 @@ export default function Montador() {
   function aparar(nova: Selecao) {
     for (const etapa of etapas) {
       const { maximo } = limites(etapa, nova)
-      if ((nova[etapa.id]?.length ?? 0) > maximo) {
-        nova = { ...nova, [etapa.id]: nova[etapa.id].slice(0, maximo) }
+      const permitidos = (nova[etapa.id] ?? []).filter((id) => disponivel(etapa, id, nova))
+      if ((nova[etapa.id]?.length ?? 0) > Math.min(maximo, permitidos.length)) {
+        nova = { ...nova, [etapa.id]: permitidos.slice(0, maximo) }
       }
     }
     return nova
   }
 
   const escolhidos = ingredientesDe(selecao)
-  const total = precoDoBowl(selecao)
+  const total = precoDoBowl(selecao) + precoDosExtras(extras)
   const pendente = etapaPendente(selecao)
   const completo = !pendente
 
   function adicionarAoCarrinho(depois: 'continuar' | 'finalizar') {
-    adicionar(selecao)
+    adicionar(selecao, undefined, extras)
     setFechando(depois)
     setAdicionado(depois === 'continuar')
   }
@@ -87,6 +91,7 @@ export default function Montador() {
                   const ativo = marcados.includes(opcao.id)
                   const bloqueado =
                     !!fechando ||
+                    !disponivel(etapa, opcao.id, selecao) ||
                     (!ativo && maximo > 1 && marcados.length >= maximo)
                   return (
                     <button
@@ -107,6 +112,7 @@ export default function Montador() {
             </fieldset>
           )
         })}
+        <PainelDeExtras extras={extras} aoMudar={setExtras} bloqueado={!!fechando} />
       </div>
 
       <aside className="resumo">

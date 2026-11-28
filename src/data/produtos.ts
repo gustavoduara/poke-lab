@@ -5,14 +5,14 @@ import { categoria, item, pecas, type Produto } from './catalogo'
 export const categorias = [
   categoria(
     'Oniguiri', [
-    item('Oniguiri Camarão Chipotle', 26.9),
-    item('Oniguiri Atum Spicy', 24.9),
-    item('Oniguiri Atum Chipotle', 24.9),
-    item('Oniguiri Atum Trufado', 24.9),
-    item('Oniguiri Salmão da Casa', 20.9),
-    item('Oniguiri Salmão com cream cheese', 22.9),
-    item('Oniguiri Salmão Trufado', 24.9),
-    item('Oniguiri Pupu (porco)', 20.9),
+    item('Oniguiri Camarão Chipotle', 26.9, { descricao: 'Camarão em molho chipotle, defumado e levemente picante.', oniguiri: 'camaraoChipotle' }),
+    item('Oniguiri Atum Spicy', 24.9, { oniguiri: 'atumSpicy' }),
+    item('Oniguiri Atum Chipotle', 24.9, { descricao: 'Atum com chipotle, cebolinha e gergelim.', oniguiri: 'atumChipotle' }),
+    item('Oniguiri Atum Trufado', 24.9, { descricao: 'Atum com azeite trufado, sal rosa e raspas de limão-siciliano.', oniguiri: 'atumTrufado' }),
+    item('Oniguiri Salmão da Casa', 20.9, { descricao: 'Salmão cozido com cream cheese, cebolinha e gergelim.', oniguiri: 'salmaoDaCasa' }),
+    item('Oniguiri Salmão com cream cheese', 22.9, { oniguiri: 'salmaoCream' }),
+    item('Oniguiri Salmão Trufado', 24.9, { descricao: 'Salmão com azeite trufado, sal rosa e raspas de limão-siciliano.', oniguiri: 'salmaoTrufado' }),
+    item('Oniguiri Pupu (porco)', 20.9, { descricao: 'Carne suína com molho Bilabong, cebolinha e gergelim.', oniguiri: 'pupu' }),
     ], 'Bolinho japonês de arroz em formato de triângulo. A embalagem mantém a alga separada para ela chegar crocante.',
   ),
   categoria(

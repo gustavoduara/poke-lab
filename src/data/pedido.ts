@@ -1,4 +1,5 @@
 import { etapas, limites, precoDoPoke } from './cardapio'
+import { extrasValidos, precoDosExtras, textoDaFinalizacao, textoDosAdicionais, semExtras, type Extras } from './adicionais'
 import { produtoPorId } from './produtos'
 import { prontoPorId } from './prontos'
 import { composicao } from './sushi'
@@ -12,6 +13,7 @@ export type ItemCarrinho = {
   selecao: Selecao // vazia quando o item não é um poke
   produto?: string // id de um item do cardápio
   pronto?: string // id de um poke pronto pedido sem mudanças
+  extras?: Extras // adicionais e finalização de um poke
   quantidade: number
 }
 
@@ -45,7 +47,7 @@ export const ehPoke = (item: ItemCarrinho) => !item.produto
 
 export function precoDoItem(item: ItemCarrinho) {
   if (item.produto) return produtoPorId(item.produto)?.preco ?? 0
-  return prontoPorId(item.pronto)?.preco ?? precoDoBowl(item.selecao)
+  return (prontoPorId(item.pronto)?.preco ?? precoDoBowl(item.selecao)) + precoDosExtras(item.extras)
 }
 
 export function nomeDoItem(item: ItemCarrinho) {
@@ -59,9 +61,17 @@ export function descricaoDoItem(item: ItemCarrinho) {
     if (!produto) return ''
     return produto.descricao ?? composicao(produto)
   }
-  return ingredientesDe(item.selecao)
+  const ingredientes = ingredientesDe(item.selecao)
     .map((ingrediente) => ingrediente.nome)
     .join(', ')
+  const adicionais = textoDosAdicionais(item.extras)
+  return [
+    ingredientes,
+    adicionais && `Adicionais: ${adicionais}`,
+    textoDaFinalizacao(item.extras ?? semExtras()),
+  ]
+    .filter(Boolean)
+    .join(' | ')
 }
 
 export const totalDoCarrinho = (itens: ItemCarrinho[]) =>
@@ -87,6 +97,7 @@ export function itemValido(valor: unknown): valor is ItemCarrinho {
     return false
   }
   if (item.produto !== undefined) return !!produtoPorId(item.produto)
+  if (item.extras !== undefined && !extrasValidos(item.extras)) return false
   if (!escolhasConhecidas(item.selecao)) return false
   if (item.pronto !== undefined) return !!prontoPorId(item.pronto)
   return podeAdicionar(item.selecao)

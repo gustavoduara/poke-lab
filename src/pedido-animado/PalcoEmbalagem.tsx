@@ -59,7 +59,7 @@ export default function PalcoEmbalagem({ pokeImageUrl }: { pokeImageUrl?: string
 
         {/* abas de trás, que se levantam */}
         <g transform={`translate(0 ${(1 - abas) * 120})`} opacity={abas}>
-          <polygon points={ABA_ESQUERDA} fill={cores.aba} stroke="#0002" strokeWidth={2} />
+          <polygon points={ABA_ESQUERDA} fill={cores.aba} stroke="#0003" strokeWidth={2} />
           <polygon points={ABA_DIREITA} fill={cores.caixa} stroke="#0002" strokeWidth={2} />
           <text
             transform="translate(239 238) skewY(-23.4)"
@@ -93,16 +93,22 @@ export default function PalcoEmbalagem({ pokeImageUrl }: { pokeImageUrl?: string
         <polygon points={FRENTE_ESQUERDA} fill={cores.caixa} />
         <polygon points={FRENTE_DIREITA} fill={cores.lado} />
         <polyline points="126,360 352,462 578,360" fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={4} />
-        <text
-          transform="translate(239 506) skewY(24.3)"
-          textAnchor="middle"
-          fill={cores.letra}
-          fontFamily={cores.fonte}
-          fontSize={loja.nome.length > 10 ? 31 : 44}
-          fontWeight={800}
-        >
-          {loja.nome}
-        </text>
+        {/* selo redondo na frente da caixa */}
+        <g transform="translate(239 496) skewY(24.3)" fill={cores.letra} stroke="none">
+          <defs>
+            <path id="volta-do-selo" d="M -66 0 A 66 66 0 1 1 66 0 A 66 66 0 1 1 -66 0" />
+          </defs>
+          <circle r={86} fill="none" stroke={cores.letra} strokeWidth={5} />
+          <circle r={51} fill="none" stroke={cores.letra} strokeWidth={3} />
+          <text fontFamily={cores.fonte} fontSize={17}>
+            <textPath href="#volta-do-selo" textLength={410} lengthAdjust="spacing">
+              {cores.seloDaCaixa.repeat(2)}
+            </textPath>
+          </text>
+          <text y={14} textAnchor="middle" fontFamily={cores.fonte} fontSize={42}>
+            OKI
+          </text>
+        </g>
         <g clipPath="url(#recorte-frente)">
           <rect x={brilho} y={300} width={110} height={400} fill="url(#faixa-brilho)" transform={`rotate(18 ${brilho} 480)`} />
         </g>

@@ -1960,3 +1960,140 @@ input[type='radio'] {
   height: auto;
   margin: 0 -20px;
 }
+
+/* ===== adicionais e finalização ===== */
+.extras {
+  display: grid;
+  gap: 10px;
+}
+
+.extras h2 {
+  margin: 12px 0 0;
+  font-size: 1.2rem;
+}
+
+.grupo-extra {
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--painel);
+}
+
+.grupo-extra summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.grupo-extra summary small {
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.grupo-extra ul {
+  margin: 0;
+  padding: 0 16px 8px;
+  list-style: none;
+}
+
+.grupo-extra li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.grupo-extra li span small {
+  display: block;
+  color: var(--suave);
+}
+
+.grupo-extra .quantidade {
+  flex: none;
+}
+
+.extras-da-vitrine {
+  text-align: left;
+}
+
+.extras-da-vitrine > summary {
+  padding: 8px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ===== oniguiri ===== */
+.faixa-oniguiri {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 24px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--painel);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faixa-oniguiri svg {
+  flex: none;
+  width: 76px;
+  height: 76px;
+}
+
+.faixa-oniguiri small,
+.faixa-oniguiri strong,
+.faixa-oniguiri em {
+  display: block;
+}
+
+.faixa-oniguiri small {
+  color: var(--suave);
+}
+
+.faixa-oniguiri strong {
+  font-size: 1.25rem;
+}
+
+.faixa-oniguiri em {
+  margin-top: 2px;
+  color: var(--suave);
+  font-size: 0.9rem;
+  font-style: normal;
+}
+
+.passos {
+  margin: 12px 0;
+  padding-left: 22px;
+  text-align: left;
+}
+
+.passos li {
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.passos li[aria-current='step'] {
+  background: #e3f5ea;
+  font-weight: 700;
+}
+
+/* com os adicionais abertos, o 3D fica no topo e acompanha a rolagem */
+@media (min-width: 760px) {
+  .vitrine-corpo:has(.extras-da-vitrine[open]) {
+    align-items: start;
+  }
+
+  .vitrine-corpo:has(.extras-da-vitrine[open]) .vitrine-palco {
+    position: sticky;
+    top: 0;
+  }
+}

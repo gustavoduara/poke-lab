@@ -9,6 +9,7 @@ import {
 } from '../data/pedido'
 import { CarrinhoContext } from './carrinho'
 import { novoId } from './novoId'
+import { semExtras, type Extras } from '../data/adicionais'
 import { loja } from '../loja'
 
 // Cada loja guarda o próprio carrinho.
@@ -27,6 +28,7 @@ function carregar(): ItemCarrinho[] {
 export default function CarrinhoProvider({ children }: { children: ReactNode }) {
   const [selecao, setSelecao] = useState<Selecao>({ tamanho: ['tradicional'] })
   const [itens, setItens] = useState<ItemCarrinho[]>(carregar)
+  const [extras, setExtras] = useState<Extras>(semExtras)
   const [recebimento, setRecebimento] = useState<Recebimento>('entrega')
   const [confirmado, setConfirmado] = useState<PedidoConfirmado | null>(null)
 
@@ -38,8 +40,8 @@ export default function CarrinhoProvider({ children }: { children: ReactNode }) 
     }
   }, [itens])
 
-  const adicionar = useCallback((nova: Selecao, pronto?: string) => {
-    const item = { id: novoId(), selecao: nova, pronto, quantidade: 1 }
+  const adicionar = useCallback((nova: Selecao, pronto?: string, extrasDoItem?: Extras) => {
+    const item = { id: novoId(), selecao: nova, pronto, extras: extrasDoItem, quantidade: 1 }
     setItens((atual) => [...atual, item])
     setConfirmado(null)
   }, [])
@@ -85,6 +87,8 @@ export default function CarrinhoProvider({ children }: { children: ReactNode }) 
         recebimento,
         setRecebimento,
         adicionar,
+        extras,
+        setExtras,
         adicionarProduto,
         mudarQuantidade,
         remover,

@@ -1,5 +1,6 @@
 import { createContext, useContext, type Dispatch, type SetStateAction } from 'react'
 import type { ItemCarrinho, PedidoConfirmado, Recebimento, Selecao } from '../data/pedido'
+import type { Extras } from '../data/adicionais'
 
 export type Estado = {
   // O poke que está sendo montado, mantido ao trocar de página.
@@ -8,7 +9,10 @@ export type Estado = {
   itens: ItemCarrinho[]
   recebimento: Recebimento
   setRecebimento: (valor: Recebimento) => void
-  adicionar: (selecao: Selecao, pronto?: string) => void
+  adicionar: (selecao: Selecao, pronto?: string, extras?: Extras) => void
+  // Adicionais do poke que está sendo montado.
+  extras: Extras
+  setExtras: (extras: Extras) => void
   adicionarProduto: (produtoId: string) => void
   mudarQuantidade: (id: string, quantidade: number) => void
   remover: (id: string) => void

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import PreviaBowl from './PreviaBowl'
+import PainelDeExtras from './PainelDeExtras'
+import { precoDosExtras, semExtras } from '../data/adicionais'
 import { carregar } from '../carregamento/carregar'
 import { useMontagem } from './useMontagem'
 import { moeda } from '../data/moeda'
@@ -18,7 +20,8 @@ export default function VitrinePoke({
 }) {
   const janela = useRef<HTMLDialogElement>(null)
   const navegar = useNavigate()
-  const { adicionar, setSelecao } = useCarrinho()
+  const { adicionar, setSelecao, setExtras } = useCarrinho()
+  const [extrasDaqui, setExtrasDaqui] = useState(semExtras)
   const montagem = useMontagem(poke.selecao)
   const [volta, setVolta] = useState(0) // muda para recriar o 3D ao repetir
   const [pedido, setPedido] = useState<'livre' | 'fechando' | 'pronto'>('livre')
@@ -50,12 +53,13 @@ export default function VitrinePoke({
   }, [pedido])
 
   function pedir() {
-    adicionar(poke.selecao, poke.id)
+    adicionar(poke.selecao, poke.id, extrasDaqui)
     setPedido('fechando')
   }
 
   function personalizar() {
     setSelecao(structuredClone(poke.selecao))
+    setExtras(extrasDaqui)
     navegar('/montar')
   }
 
@@ -111,7 +115,16 @@ export default function VitrinePoke({
             ))}
           </ul>
 
-          <p className="preco">{moeda(poke.preco ?? precoDoBowl(poke.selecao))}</p>
+          {pedido === 'livre' && (
+            <details className="extras-da-vitrine">
+              <summary>Adicionais e finalização</summary>
+              <PainelDeExtras extras={extrasDaqui} aoMudar={setExtrasDaqui} />
+            </details>
+          )}
+
+          <p className="preco">
+            {moeda((poke.preco ?? precoDoBowl(poke.selecao)) + precoDosExtras(extrasDaqui))}
+          </p>
 
           {pedido === 'pronto' ? (
             <div className="vitrine-acoes" role="status">
