@@ -104,6 +104,9 @@ export const limites = (etapa: Etapa, _selecao: Selecao) => ({
   maximo: etapa.maximo,
 })
 
+// Nesta loja todas as opções valem para qualquer poke.
+export const disponivel = (_etapa: Etapa, _id: string, _selecao: Selecao) => true
+
 export const precoDoPoke = (selecao: Selecao) =>
   etapas
     .flatMap((etapa) => etapa.opcoes.filter((opcao) => selecao[etapa.id]?.includes(opcao.id)))

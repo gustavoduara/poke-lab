@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { etapas, limites } from '../data/cardapio'
 import type { Etapa } from '../data/tipos'
 import { etapaPendente, ingredientesDe, precoDoBowl, type Selecao } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
 import PreviaBowl from './PreviaBowl'
+import CompartilharPoke from '../vendas/CompartilharPoke'
+import { decodificarPoke } from '../vendas/link'
+import { sortearPoke } from '../vendas/sortear'
 import { carregar } from '../carregamento/carregar'
 import { moeda } from '../data/moeda'
 
@@ -14,6 +17,40 @@ export default function Montador() {
   // Enquanto a tampa fecha, guarda o que fazer depois.
   const [fechando, setFechando] = useState<'continuar' | 'finalizar' | null>(null)
   const navegar = useNavigate()
+  const [parametros, setParametros] = useSearchParams()
+  const [recado, setRecado] = useState('')
+  // O que estava montado antes do sorteio, para dar para voltar.
+  const [antesDoSorteio, setAntesDoSorteio] = useState<Selecao | null>(null)
+
+  // Quem abre um link compartilhado já recebe o poke montado.
+  const compartilhado = parametros.get('poke')
+  useEffect(() => {
+    if (compartilhado === null) return
+    const recebido = decodificarPoke(compartilhado)
+    if (recebido) {
+      setSelecao(recebido)
+      setRecado('Este é o poke que compartilharam com você. Mude o que quiser.')
+    } else {
+      setRecado('Não foi possível abrir o poke desse link. Monte o seu abaixo.')
+    }
+    setParametros({}, { replace: true, state: { semTela: true } })
+  }, [compartilhado, setSelecao, setParametros])
+
+  function surpreender() {
+    if (ingredientesDe(selecao).some((item) => item.id !== 'tradicional' && item.id !== 'big')) {
+      setAntesDoSorteio(selecao)
+    }
+    setSelecao(sortearPoke(selecao))
+    setAdicionado(false)
+    setRecado('Sorteado! Confira os ingredientes e o preço antes de adicionar.')
+  }
+
+  function desfazer() {
+    if (!antesDoSorteio) return
+    setSelecao(antesDoSorteio)
+    setAntesDoSorteio(null)
+    setRecado('Voltamos ao seu poke.')
+  }
 
   // Dá tempo de ver a tampa fechar e depois libera um pote novo.
   // A limpeza também roda se a pessoa trocar de página no meio.
@@ -32,6 +69,8 @@ export default function Montador() {
 
   function alternar(etapa: Etapa, id: string) {
     setAdicionado(false)
+    setAntesDoSorteio(null)
+    setRecado('')
     setSelecao((atual) => {
       const marcados = atual[etapa.id] ?? []
       const { maximo } = limites(etapa, atual)
@@ -63,12 +102,25 @@ export default function Montador() {
   function adicionarAoCarrinho(depois: 'continuar' | 'finalizar') {
     adicionar(selecao)
     setFechando(depois)
+    setAntesDoSorteio(null)
+    setRecado('')
     setAdicionado(depois === 'continuar')
   }
 
   return (
     <section className="montador">
       <h1>Monte seu poke</h1>
+      <div className="surpresa">
+        <button type="button" className="botao secundario" disabled={!!fechando} onClick={surpreender}>
+          Me surpreenda
+        </button>
+        {antesDoSorteio && (
+          <button type="button" className="remover" disabled={!!fechando} onClick={desfazer}>
+            Desfazer
+          </button>
+        )}
+        <p role="status">{recado}</p>
+      </div>
       <div className="etapas">
         {etapas.map((etapa) => {
           const marcados = selecao[etapa.id] ?? []
@@ -156,6 +208,7 @@ export default function Montador() {
             pendente && `Falta escolher: ${pendente.titulo.toLowerCase()}.`
           )}
         </p>
+        <CompartilharPoke selecao={selecao} liberado={completo && !fechando} />
       </aside>
     </section>
   )

@@ -17,6 +17,7 @@ import CartaoSushi from '../sushi/CartaoSushi'
 import VitrineSushi from '../sushi/VitrineSushi'
 import { carregar } from '../carregamento/carregar'
 import { loja } from '../loja'
+import PedirDeNovo from '../vendas/PedirDeNovo'
 
 const ID_DO_POKE = 'monte-seu-poke'
 
@@ -142,6 +143,8 @@ export default function Inicio() {
             </ul>
           </section>
         )}
+
+        <PedirDeNovo />
 
         <div className="barra-cardapio">
           <label className="busca">

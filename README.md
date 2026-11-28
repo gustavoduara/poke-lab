@@ -6,6 +6,9 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 
 ## O que tem
 
+- "Me surpreenda": poke sorteado dentro das regras da loja, com opção de desfazer
+- Link para compartilhar o poke montado (funciona para quem tiver acesso ao site)
+- Sugestões na sacola, observação por item e "Pedir de novo", guardado só no aparelho
 - Cardápio completo com abas por categoria, busca e sacola ao lado
 - Monte seu Poke em 3D com as opções da loja: proteína (define o preço), base, 4 complementos, molho e cortesia
 - Sushi em 3D: temakis, hot rolls, combinados, uramakis, joes, niguiris e sashimi, com maçarico nos flambados
@@ -15,6 +18,8 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 
 ## Antes de publicar, confirmar com a loja
 
+- [ ] Quais itens oferecer em "Que tal acrescentar?" (lista em `src/loja.ts`)
+- [ ] Se as observações dos itens podem ser atendidas pela cozinha
 - [ ] Autorização para usar nome, marca e cardápio
 - [ ] Arquivo oficial da logo (a marca atual é desenhada por código) e fotos próprias
 - [ ] Itens e preços, copiados do cardápio público em 28/11/2026

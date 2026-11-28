@@ -25,6 +25,14 @@ export const loja = {
   aviso: 'Demonstração: nenhum pedido é enviado nem cobrado. Itens e preços foram copiados do cardápio público em 28/11/2026 e precisam ser confirmados. As ilustrações não são fotos dos pratos.',
   arteDaCapa: 'sushi' as 'pokes' | 'sushi',
   posicaoDoPoke: 6, // em que lugar do cardápio entra a seção de poke
+  // oferecidos na sacola, um por categoria que ainda falta no pedido
+  sugestoes: [
+    'bebidas/refrigerantes',
+    'sobremesa/biscoito-da-sorte',
+    'entradas/sunomono-100g',
+    'sobremesa/joe-romeu-e-julieta-5-pecas',
+    'bebidas/agua-mineral',
+  ],
   tituloDoPoke: 'Monte seu Poke',
   embalagem: {
     caixa: '#1c1c1c',
