@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import Menu from './Menu'
 import { SemQuebrar } from './Protegido3D'
-import { escolherNivel, useNivel } from '../qualidade'
+import { escolherNivel, religarAnimacoes, useNivel, useParado } from '../qualidade'
 import Marca from './Marca'
 import TelaDeCarregamento from '../carregamento/Carregando'
 import { carregar } from '../carregamento/carregar'
@@ -10,6 +10,7 @@ import { carregar } from '../carregamento/carregar'
 export default function Layout() {
   const { pathname, state } = useLocation()
   const nivel = useNivel()
+  const parado = useParado()
 
   // Cobre a troca de página. Quem já mostrou a própria tela pede para não repetir.
   const semTela = Boolean(state?.semTela)
@@ -53,6 +54,14 @@ export default function Layout() {
         </SemQuebrar>
       </main>
       <footer>
+        {parado && (
+          <p role="status">
+            Desligamos as animações porque o 3D estava lento neste aparelho.{' '}
+            <button type="button" className="modo-leve" onClick={religarAnimacoes}>
+              Ligar animações
+            </button>
+          </p>
+        )}
         <p>Poke Lab é um restaurante fictício, criado como projeto de portfólio.</p>
         <button
           type="button"

@@ -76,6 +76,29 @@ export function registrarLentidao() {
   avisar()
 }
 
+// Segundo degrau, para quando nem o modo leve dá conta: o prato aparece pronto e parado.
+const CHAVE_PARADO = 'pokelab:parado'
+const guardado = ler(() => sessionStorage, CHAVE_PARADO)
+let parado = !!parametro('parado') || guardado === 'sim'
+let religado = guardado === 'religado' // a pessoa pediu as animações de volta
+
+export const useParado = () => useSyncExternalStore(assinar, () => parado)
+
+export function registrarMuitaLentidao() {
+  // Quem escolheu o 3D completo não perde as animações sem pedir.
+  if (parado || religado || escolha === 'alta') return
+  parado = true
+  gravar(() => sessionStorage, CHAVE_PARADO, 'sim')
+  avisar()
+}
+
+export function religarAnimacoes() {
+  parado = false
+  religado = true
+  gravar(() => sessionStorage, CHAVE_PARADO, 'religado')
+  avisar()
+}
+
 let suporte: boolean | undefined
 
 // O 3D precisa de WebGL 2.

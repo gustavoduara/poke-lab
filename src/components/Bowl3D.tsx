@@ -6,7 +6,7 @@ import Luzes from './Luzes'
 import Desempenho from './Desempenho'
 import { useVigiarContexto } from './falha3d'
 import { useEconomia } from './useEconomia'
-import { useNivel } from '../qualidade'
+import { useNivel, useParado } from '../qualidade'
 import Pote3D from './Pote3D'
 import Tampa3D from './Tampa3D'
 import Base3D, { type TipoBase } from './Base3D'
@@ -45,6 +45,7 @@ type Props = {
 
 function Cena({ pedido, separado, fechado, aoClicar }: Props) {
   const leve = useNivel() === 'leve'
+  const parado = useParado()
   const { width, height } = useThree((estado) => estado.size)
   const [mexeu, setMexeu] = useState(false)
   const [arrastando, setArrastando] = useState(false)
@@ -178,7 +179,7 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
         enableDamping
         dampingFactor={0.12}
         rotateSpeed={0.9}
-        autoRotate={!semAnimacao && !separado && !mexeu}
+        autoRotate={!semAnimacao && !parado && !separado && !mexeu}
         autoRotateSpeed={1.5}
         minPolarAngle={0}
         maxPolarAngle={Math.PI}

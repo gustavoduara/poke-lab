@@ -3,13 +3,13 @@ import { useMontagem } from './useMontagem'
 import Miniatura from './Miniatura'
 import Protegido3D from './Protegido3D'
 import { pokesProntos } from '../data/prontos'
+import { useNivel, useParado } from '../qualidade'
 
 const Bowl3D = lazy(() => import('./Bowl3D'))
 
 const nada = () => {}
 
-// O poke da abertura do site, que se monta sozinho.
-export default function BowlApresentacao() {
+function BowlQueSeMonta() {
   const { parcial } = useMontagem(pokesProntos[1].selecao, 650, 900)
 
   return (
@@ -21,4 +21,19 @@ export default function BowlApresentacao() {
       </Protegido3D>
     </div>
   )
+}
+
+// O poke da abertura do site. Em aparelho fraco vira um desenho, e o 3D nem é baixado
+// antes de a pessoa abrir o montador.
+export default function BowlApresentacao() {
+  const leve = useNivel() === 'leve'
+  const parado = useParado()
+  if (leve || parado) {
+    return (
+      <div className="bowl apresentacao desenho" role="img" aria-label="Desenho de um poke">
+        <Miniatura selecao={pokesProntos[1].selecao} />
+      </div>
+    )
+  }
+  return <BowlQueSeMonta />
 }

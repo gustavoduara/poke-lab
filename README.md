@@ -30,6 +30,7 @@ O restaurante, o cardápio e os preços são fictícios. Nenhum pedido é enviad
 
 ## Celulares
 
+- **Aparelhos muito lentos:** abaixo de 10 quadros por segundo no modo leve, o prato aparece pronto e parado, com um botão para religar as animações. `?parado` força essa situação.
 - **Modo leve:** ativado em aparelhos modestos ou quando a animação fica lenta; também há um botão no rodapé.
 - **Plano B:** se o 3D não abrir, aparece uma ilustração e o pedido continua funcionando.
 - **Para testar:** acrescente `?fps` ao endereço para ver quadros por segundo. `?qualidade=leve` e `?sem3d` forçam cada situação.

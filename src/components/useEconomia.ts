@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import type { Nivel } from '../qualidade'
+import { useParado, type Nivel } from '../qualidade'
 
 const DESCANSO = 25_000 // no modo leve, para de desenhar depois deste tempo parado
+const DESCANSO_CURTO = 4_000 // em aparelho muito lento, para quase em seguida
 
 // Decide se o 3D precisa continuar desenhando: pausa fora da tela, com a aba escondida
 // e, no modo leve, quando ninguém mexe. A última imagem continua visível.
@@ -11,6 +12,7 @@ export function useEconomia(nivel: Nivel, atividade: unknown) {
   const [abaVisivel, setAbaVisivel] = useState(!document.hidden)
   const [parado, setParado] = useState(false)
   const [toques, setToques] = useState(0)
+  const muitoLento = useParado()
 
   useEffect(() => {
     if (!elemento) return
@@ -51,11 +53,11 @@ export function useEconomia(nivel: Nivel, atividade: unknown) {
   }
 
   useEffect(() => {
-    if (nivel !== 'leve') return
-    const espera = setTimeout(() => setParado(true), DESCANSO)
+    if (nivel !== 'leve' && !muitoLento) return
+    const espera = setTimeout(() => setParado(true), muitoLento ? DESCANSO_CURTO : DESCANSO)
     return () => clearTimeout(espera)
-  }, [nivel, atividade, toques])
+  }, [nivel, muitoLento, atividade, toques])
 
-  const desenhando = naTela && abaVisivel && !(nivel === 'leve' && parado)
+  const desenhando = naTela && abaVisivel && !((nivel === 'leve' || muitoLento) && parado)
   return { frameloop: desenhando ? ('always' as const) : ('never' as const), observar: setElemento }
 }

@@ -1767,3 +1767,16 @@ input[type='radio'] {
 .carregando-aqui .trilho {
   stroke: rgb(127 127 127 / 30%);
 }
+
+/* desenho que substitui o 3D da abertura em aparelhos fracos */
+.apresentacao.desenho {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--palco);
+}
+
+.apresentacao.desenho .miniatura {
+  width: auto;
+  height: 82%;
+}

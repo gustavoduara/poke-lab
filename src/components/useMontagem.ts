@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { etapas } from '../data/cardapio'
 import type { Selecao } from '../data/pedido'
+import { useParado } from '../qualidade'
 
 const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -13,7 +14,9 @@ export function useMontagem(selecao: Selecao, intervalo = 750, inicio = 600) {
       ),
     [selecao],
   )
-  const [feitos, setFeitos] = useState(semAnimacao ? passos.length : 0)
+  const parado = useParado()
+  const [contados, setFeitos] = useState(semAnimacao ? passos.length : 0)
+  const feitos = parado ? passos.length : contados
 
   useEffect(() => {
     if (feitos >= passos.length) return
