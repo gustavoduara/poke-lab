@@ -6,6 +6,7 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 
 ## O que tem
 
+- Camarão ao bafo em modelo 3D (gerado no Tripo a partir de imagem criada por IA, reduzido para 1.500 triângulos), com o desenho por código como reserva
 - "Me surpreenda": poke sorteado dentro das regras da loja, com opção de desfazer
 - Link para compartilhar o poke montado (funciona para quem tiver acesso ao site)
 - Sugestões na sacola, observação por item e "Pedir de novo", guardado só no aparelho
@@ -18,6 +19,8 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 
 ## Antes de publicar, confirmar com a loja
 
+- [ ] Se o camarão ao bafo vai com ou sem cauda (o modelo atual tem cauda; a foto da loja parece não ter)
+- [ ] Se os termos do Tripo permitem publicar o arquivo do modelo no repositório
 - [ ] Quais itens oferecer em "Que tal acrescentar?" (lista em `src/loja.ts`)
 - [ ] Se as observações dos itens podem ser atendidas pela cozinha
 - [ ] Autorização para usar nome, marca e cardápio
