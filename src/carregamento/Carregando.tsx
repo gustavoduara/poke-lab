@@ -10,7 +10,7 @@ function Anel({ progresso, tamanho }: { progresso?: number; tamanho: number }) {
   const girando = progresso === undefined
   return (
     <div className={girando ? 'anel girando' : 'anel'} style={{ width: tamanho, height: tamanho }}>
-      <svg viewBox="0 0 120 120" aria-hidden="true">
+      <svg className="aro" viewBox="0 0 120 120" aria-hidden="true">
         <circle className="trilho" cx="60" cy="60" r={RAIO} />
         <circle
           className="arco"
