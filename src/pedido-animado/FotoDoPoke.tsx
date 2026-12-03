@@ -6,6 +6,7 @@ import Crocante3D, { type TipoCrocante } from '../components/Crocante3D'
 import Luzes from '../components/Luzes'
 import Molho3D, { type TipoMolho } from '../components/Molho3D'
 import Porcao3D from '../components/Porcao3D'
+import { haModeloChegando } from '../components/modelos'
 import { SemAnimacao } from '../components/animacao'
 import { receitas } from '../components/receitas'
 import { fatiasComplemento, fatiasProteina } from '../components/terreno'
@@ -20,6 +21,8 @@ const LARGURA_VISTA = 3.4 // unidades da cena que cabem na imagem
 function Disparo({ aoFotografar }: { aoFotografar: (imagem: string) => void }) {
   const quadros = useRef(0)
   useFrame(({ gl }) => {
+    // só começa a contar depois que os modelos prontos chegaram
+    if (haModeloChegando()) return
     quadros.current += 1
     if (quadros.current === 8) aoFotografar(gl.domElement.toDataURL('image/png'))
   })

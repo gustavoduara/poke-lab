@@ -16,6 +16,7 @@ import {
   texturaTofu,
 } from './proteinas'
 import { cuboManga, texturaManga } from './manga'
+import camaraoGlb from '../assets/modelos/camarao.glb?url'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 type Trio = [number, number, number]
@@ -38,6 +39,8 @@ export type Receita = {
   altura: number // distância entre o centro do pedaço e onde ele se apoia
   inclinacao: number
   camadas: Camada[]
+  // Modelo pronto que substitui as camadas quando termina de baixar.
+  modelo?: { url: string; tamanho: number; quantidade: number; altura: number; inclinacao: number }
 }
 
 const cubo = new RoundedBoxGeometry(1, 1, 1, 3, 0.18)
@@ -91,6 +94,8 @@ export const receitas: Record<string, Receita> = {
     quantidade: 7,
     altura: 0.11,
     inclinacao: 0.45,
+    // menor e em maior quantidade, como no poke da loja
+    modelo: { url: camaraoGlb, tamanho: 0.4, quantidade: 9, altura: 0.09, inclinacao: 0.55 },
     camadas: [
       {
         forma: corpoCamarao,
