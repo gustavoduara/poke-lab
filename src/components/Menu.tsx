@@ -11,7 +11,7 @@ export default function Menu() {
       <NavLink to="/" end>
         Cardápio
       </NavLink>
-      <NavLink to="/montar">Monte seu poke</NavLink>
+      <NavLink to="/montar" data-montar>Monte seu poke</NavLink>
       <NavLink to="/sushi">Sushi 3D</NavLink>
       <NavLink to="/sobre">Sobre</NavLink>
       <NavLink to="/carrinho" className="carrinho" aria-label={`Carrinho com ${unidades} itens`}>

@@ -57,3 +57,7 @@
 .loja-dados .situacao.fechada::before {
   background: #f87171;
 }
+
+:root {
+  --realce: #17807c;
+}

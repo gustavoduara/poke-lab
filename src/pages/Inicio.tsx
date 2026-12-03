@@ -113,7 +113,7 @@ export default function Inicio() {
 
       <div className="faixa-central">
         <section className="chamadas" aria-label="Monte seu poke em 3D">
-          <button type="button" className="promo" onClick={montarDoZero}>
+          <button type="button" className="promo" data-montar onClick={montarDoZero}>
             <span>
               <small>Monte do seu jeito e</small>
               <strong>veja seu poke em 3D</strong>
@@ -198,7 +198,7 @@ export default function Inicio() {
                   <h2>{loja.tituloDoPoke}</h2>
                   <ul className="produtos">
                     <li>
-                      <button type="button" className="produto" onClick={montarDoZero}>
+                      <button type="button" className="produto" data-montar onClick={montarDoZero}>
                         <span className="produto-corpo">
                           <span className="produto-texto">
                             <strong>Monte do zero</strong>
