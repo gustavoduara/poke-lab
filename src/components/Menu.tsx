@@ -9,7 +9,7 @@ export default function Menu() {
   return (
     <nav aria-label="Principal">
       <NavLink to="/cardapio">Cardápio</NavLink>
-      <NavLink to="/montar">Monte seu poke</NavLink>
+      <NavLink to="/montar" data-montar>Monte seu poke</NavLink>
       <NavLink to="/sushi">Sushi</NavLink>
       <NavLink to="/sobre">Sobre</NavLink>
       <NavLink to="/carrinho" className="carrinho" aria-label={`Carrinho com ${unidades} itens`}>
