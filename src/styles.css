@@ -2096,3 +2096,34 @@ input[type='radio'] {
   width: auto;
   height: 82%;
 }
+
+/* ===== "Monte seu poke" em destaque ao passar o mouse ou chegar pelo teclado ===== */
+[data-montar] {
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition: translate 0.18s ease, box-shadow 0.18s ease, outline-color 0.18s ease;
+}
+
+[data-montar]:focus-visible {
+  outline-color: var(--realce, var(--destaque));
+}
+
+/* só onde existe mouse: no toque, o destaque ficaria preso na tela */
+@media (hover: hover) {
+  [data-montar]:hover {
+    outline-color: var(--realce, var(--destaque));
+    box-shadow: 0 10px 28px rgb(0 0 0 / 24%);
+    translate: 0 -3px;
+  }
+
+  header nav a[data-montar]:hover {
+    background: var(--realce, var(--destaque));
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-montar]:hover {
+    translate: none;
+  }
+}
