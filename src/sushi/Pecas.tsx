@@ -34,6 +34,14 @@ import {
 } from './formas'
 
 const formaGrao = new SphereGeometry(1, 7, 5)
+
+function sorteio(semente: number) {
+  let estado = semente * 7919 + 13
+  return () => {
+    estado = (estado * 16807) % 2147483647
+    return estado / 2147483647
+  }
+}
 const formaGraoLeve = new SphereGeometry(1, 5, 4)
 const AUMENTO = new Vector3(1.45, 1.3, 1.45)
 
@@ -172,7 +180,10 @@ function Hossomaki({ semente }: { semente: number }) {
   )
 }
 
-function Uramaki({ semente }: { semente: number }) {
+type Recheio = 'salmao' | 'grelhado' | 'skin' | 'empanado'
+
+// Uramaki: arroz por fora com gergelim, nori em volta do recheio.
+function Uramaki({ semente, recheio = 'salmao' }: { semente: number; recheio?: Recheio }) {
   const graos = useMemo(
     () => [...graosDaLateral(230, 0.315, 0.34, semente), ...graosDoTopo(100, 0.19, 0.31, 0.18, semente + 5)],
     [semente],
@@ -198,18 +209,93 @@ function Uramaki({ semente }: { semente: number }) {
         <torusGeometry args={[0.18, 0.022, 10, 40]} />
         <meshStandardMaterial map={texturaNori} roughness={0.55} />
       </mesh>
-      <mesh geometry={cuboSalmao} position={[-0.055, 0.19, -0.04]} scale={[0.14, 0.08, 0.15]} dispose={null} castShadow>
-        <Peixe textura={texturaSalmao} />
-      </mesh>
-      <mesh position={[0.08, 0.2, -0.03]} rotation-y={0.5} castShadow>
-        <boxGeometry args={[0.1, 0.07, 0.14]} />
-        <meshStandardMaterial color="#b9d466" roughness={0.45} />
-      </mesh>
+      {recheio === 'salmao' && (
+        <>
+          <mesh geometry={cuboSalmao} position={[-0.055, 0.19, -0.04]} scale={[0.14, 0.08, 0.15]} dispose={null} castShadow>
+            <Peixe textura={texturaSalmao} />
+          </mesh>
+          <mesh position={[0.08, 0.2, -0.03]} rotation-y={0.5} castShadow>
+            <boxGeometry args={[0.1, 0.07, 0.14]} />
+            <meshStandardMaterial color="#b9d466" roughness={0.45} />
+          </mesh>
+        </>
+      )}
+      {recheio === 'grelhado' && (
+        <mesh geometry={cuboSalmao} position={[-0.04, 0.19, -0.03]} scale={[0.17, 0.08, 0.16]} dispose={null} castShadow>
+          <meshStandardMaterial color="#f2a27e" map={texturaSalmao} roughness={0.7} />
+        </mesh>
+      )}
+      {recheio === 'skin' &&
+        [-0.07, 0.03, 0.09].map((x, i) => (
+          <mesh key={x} position={[x, 0.2, -0.04 + i * 0.02]} rotation={[0.2, i * 0.9, 0.1]} castShadow>
+            <boxGeometry args={[0.13, 0.04, 0.06]} />
+            <meshStandardMaterial color={i % 2 ? '#7a4a26' : '#94603a'} roughness={0.55} />
+          </mesh>
+        ))}
+      {recheio === 'empanado' && (
+        <mesh geometry={cuboSalmao} position={[-0.04, 0.19, -0.03]} scale={[0.17, 0.08, 0.16]} dispose={null} castShadow>
+          <meshStandardMaterial map={texturaCasquinha} bumpMap={texturaCasquinha} bumpScale={2} roughness={0.75} />
+        </mesh>
+      )}
       <mesh position={[0.01, 0.195, 0.09]} rotation-y={-0.3} castShadow>
         <boxGeometry args={[0.16, 0.065, 0.09]} />
         <meshStandardMaterial color="#fff8e8" roughness={0.35} />
       </mesh>
     </group>
+  )
+}
+
+// Palitinhos de batata frita por cima da peça.
+function CrispyDeBatata({ altura, semente }: { altura: number; semente: number }) {
+  const palitos = useMemo(() => {
+    const sortear = sorteio(semente)
+    return Array.from({ length: 11 }, (_, i) => ({
+      posicao: [(sortear() - 0.5) * 0.3, altura + sortear() * 0.05, (sortear() - 0.5) * 0.3] as [number, number, number],
+      giro: [(sortear() - 0.5) * 0.5, sortear() * Math.PI, (sortear() - 0.5) * 0.5] as [number, number, number],
+      cor: i % 3 ? '#e7a43c' : '#f2c25a',
+    }))
+  }, [altura, semente])
+  return (
+    <>
+      {palitos.map((palito, i) => (
+        <mesh key={i} position={palito.posicao} rotation={palito.giro} castShadow>
+          <boxGeometry args={[0.2, 0.014, 0.018]} />
+          <meshStandardMaterial color={palito.cor} roughness={0.6} />
+        </mesh>
+      ))}
+    </>
+  )
+}
+
+// Uramaki de salmão grelhado, com lâmina de salmão cru e crispy de batata.
+function UramakiGrelhado({ semente }: { semente: number }) {
+  return (
+    <>
+      <Uramaki semente={semente} recheio="grelhado" />
+      <mesh geometry={laminaDoRolinho} position-y={0.42} castShadow dispose={null}>
+        <Peixe textura={texturaSalmao} />
+      </mesh>
+      <CrispyDeBatata altura={0.53} semente={semente} />
+    </>
+  )
+}
+
+// Uramaki skin com uma colherada de molho de maracujá, com as sementes.
+function UramakiSkin({ semente }: { semente: number }) {
+  return (
+    <>
+      <Uramaki semente={semente} recheio="skin" />
+      <mesh position-y={0.41} scale={[1, 0.32, 1]} castShadow>
+        <sphereGeometry args={[0.15, 24, 12]} />
+        <meshPhysicalMaterial color="#f0a91e" roughness={0.12} clearcoat={1} transparent opacity={0.94} />
+      </mesh>
+      {[[0.04, 0.03], [-0.05, 0.02], [0.01, -0.06], [-0.02, 0.07], [0.07, -0.03]].map(([x, z], i) => (
+        <mesh key={i} position={[x, 0.455, z]} scale={[1, 0.6, 1.3]}>
+          <sphereGeometry args={[0.017, 8, 6]} />
+          <meshStandardMaterial color="#1c140c" roughness={0.3} />
+        </mesh>
+      ))}
+    </>
   )
 }
 
@@ -486,6 +572,17 @@ export default function Peca(props: PropsPeca) {
       return <UramakiComCapa {...props} flambado={false} />
     case 'uramakiFlambado':
       return <UramakiComCapa {...props} flambado />
+    case 'uramakiGrelhado':
+      return <UramakiGrelhado semente={semente} />
+    case 'uramakiSkin':
+      return <UramakiSkin semente={semente} />
+    case 'uramakiEmpanado':
+      return (
+        <>
+          <Uramaki semente={semente} recheio="empanado" />
+          <Fios altura={0.4} cor="#5a2a0c" largura={0.36} />
+        </>
+      )
     case 'hotRoll':
       return <HotRoll semente={semente} recheio="salmao" />
     case 'hotRollCamarao':

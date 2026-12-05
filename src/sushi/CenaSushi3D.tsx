@@ -19,29 +19,33 @@ import { useAnimacao } from '../components/animacao'
 import { focoDoFogo, type SushiProduto } from '../data/sushi'
 import Macarico3D from './Macarico3D'
 import Peca from './Pecas'
-import { organizar, type PecaNaTabua } from './organizar'
+import Barca3D, { MEDIDAS_DA_BARCA, PISO } from './Barca3D'
+import Mesa3D from '../components/Mesa3D'
+import { organizar, organizarNaBarca, type PecaNaTabua } from './organizar'
 
 const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const ENTRE_PECAS = 0.13
+const ENTRE_PECAS_NA_BARCA = 0.05 // são 48 peças: caem mais depressa
+const GIRO_DA_BARCA = -0.42 // a barca fica na diagonal, como nas fotos de cardápio
 const QUEDA = 0.55
 const TOSTAR = 1.05 // segundos de chama em cada peça
 const TROCA = 0.4 // segundos para o maçarico ir até a próxima
 
 // Uma peça que cai na tábua na sua vez.
-function PecaQueCai({ ordem, children }: { ordem: number; children: ReactNode }) {
+function PecaQueCai({ ordem, intervalo, children }: { ordem: number; intervalo: number; children: ReactNode }) {
   const grupo = useRef<Group>(null)
   const cair = useCallback(
     (tempo: number) => {
       if (!grupo.current) return
-      const p = MathUtils.clamp((tempo - ordem * ENTRE_PECAS) / QUEDA, 0, 1)
+      const p = MathUtils.clamp((tempo - ordem * intervalo) / QUEDA, 0, 1)
       grupo.current.visible = p > 0
       grupo.current.position.y =
         p < 0.78 ? 2.4 * (1 - (p / 0.78) ** 2) : 0.06 * Math.sin(((p - 0.78) / 0.22) * Math.PI)
     },
-    [ordem],
+    [ordem, intervalo],
   )
-  useAnimacao(ordem * ENTRE_PECAS + QUEDA, cair)
+  useAnimacao(ordem * intervalo + QUEDA, cair)
   return <group ref={grupo}>{children}</group>
 }
 
@@ -157,7 +161,7 @@ function Tabua({ largura, profundidade }: { largura: number; profundidade: numbe
 }
 
 // Afasta a câmera o necessário para a tábua inteira caber, em qualquer tela.
-function Enquadrar({ largura, profundidade }: { largura: number; profundidade: number }) {
+function Enquadrar({ largura, profundidade, alto = false }: { largura: number; profundidade: number; alto?: boolean }) {
   const camera = useThree((estado) => estado.camera)
   const { width, height } = useThree((estado) => estado.size)
   const feito = useRef('')
@@ -171,7 +175,9 @@ function Enquadrar({ largura, profundidade }: { largura: number; profundidade: n
       (profundidade * 1.5) / (2 * tangente),
       5,
     )
-    camera.position.set(0, distancia * 0.66, distancia * 0.75)
+    // a barca é vista mais de cima, para as peças do meio aparecerem
+    if (alto) camera.position.set(0, distancia * 0.8, distancia * 0.6)
+    else camera.position.set(0, distancia * 0.66, distancia * 0.75)
     camera.lookAt(0, 0.1, 0)
     camera.updateProjectionMatrix()
   })
@@ -181,7 +187,20 @@ function Enquadrar({ largura, profundidade }: { largura: number; profundidade: n
 type Props = { sushi: SushiProduto; aoMacaricar?: (terminou: boolean) => void }
 
 export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
-  const { pecas, largura, profundidade } = useMemo(() => organizar(sushi), [sushi])
+  const barca = sushi.formato === 'barca'
+  const { pecas, largura, profundidade } = useMemo(() => {
+    if (!barca) return organizar(sushi)
+    // medidas da barca já girada na diagonal
+    const { comprimento, largura: lado } = MEDIDAS_DA_BARCA
+    const cos = Math.abs(Math.cos(GIRO_DA_BARCA))
+    const sen = Math.abs(Math.sin(GIRO_DA_BARCA))
+    return {
+      pecas: organizarNaBarca(sushi),
+      largura: comprimento * cos + lado * sen,
+      profundidade: (comprimento * sen + lado * cos) * 0.8,
+    }
+  }, [sushi, barca])
+  const intervalo = barca ? ENTRE_PECAS_NA_BARCA : ENTRE_PECAS
   const alvos = useMemo(() => pecas.filter((peca) => focoDoFogo[peca.tipo]), [pecas])
   const marcas = useRef<(MeshStandardMaterial | null)[]>([])
   const [tostando, setTostando] = useState(alvos.length > 0 && !semAnimacao)
@@ -191,7 +210,7 @@ export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
   const parado = useParado()
   const vigiar = useVigiarContexto()
   const { frameloop, observar } = useEconomia(nivel, tostando)
-  const inicio = pecas.length * ENTRE_PECAS + QUEDA + 0.35
+  const inicio = pecas.length * intervalo + QUEDA + 0.35
 
   const terminar = useCallback(() => {
     setTostando(false)
@@ -212,38 +231,44 @@ export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
       }}
     >
       <Desempenho frameloop={frameloop} />
-      <Enquadrar largura={largura} profundidade={profundidade} />
+      <Enquadrar largura={largura} profundidade={profundidade} alto={barca} />
       <Luzes sombras alcance={Math.max(largura, profundidade) / 2 + 0.6} />
-      <Tabua largura={largura} profundidade={profundidade} />
+      {barca ? <Mesa3D y={-0.05} raio={9.5} /> : <Tabua largura={largura} profundidade={profundidade} />}
 
-      {pecas.map((peca, ordem) => (
-        <group key={peca.chave} position={[peca.posicao[0], 0, peca.posicao[1]]} rotation-y={peca.giro}>
-          <PecaQueCai ordem={ordem}>
-            <Peca
-              tipo={peca.tipo}
-              semente={peca.semente}
-              tostado={
-                focoDoFogo[peca.tipo]
-                  ? (material: MeshStandardMaterial | null) => {
-                      marcas.current[alvos.indexOf(peca)] = material
-                    }
-                  : undefined
-              }
-            />
-          </PecaQueCai>
-        </group>
-      ))}
+      <group rotation-y={barca ? GIRO_DA_BARCA : 0}>
+        {barca && <Barca3D />}
+        {pecas.map((peca, ordem) => (
+          <group key={peca.chave} position={[peca.posicao[0], barca ? PISO : 0, peca.posicao[1]]} rotation-y={peca.giro}>
+            <PecaQueCai ordem={ordem} intervalo={intervalo}>
+              <Peca
+                tipo={peca.tipo}
+                semente={peca.semente}
+                tostado={
+                  focoDoFogo[peca.tipo]
+                    ? (material: MeshStandardMaterial | null) => {
+                        marcas.current[alvos.indexOf(peca)] = material
+                      }
+                    : undefined
+                }
+              />
+            </PecaQueCai>
+          </group>
+        ))}
+      </group>
 
       {alvos.length > 0 && (
         <Roteiro alvos={alvos} marcas={marcas} inicio={inicio} aoTerminar={terminar} />
       )}
 
-      {!leve && (
+      {!leve && !barca && (
         <ContactShadows position={[0, -0.16, 0]} opacity={0.45} scale={largura + 2} blur={2.2} far={1.5} />
       )}
       <OrbitControls
         target={[0, 0.1, 0]}
-        enableZoom={false}
+        // na barca dá para chegar perto das peças
+        enableZoom={barca}
+        minDistance={6}
+        maxDistance={30}
         enablePan={false}
         enableDamping
         // Fica parado enquanto o maçarico trabalha, para dar para acompanhar.

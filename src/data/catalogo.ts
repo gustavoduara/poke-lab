@@ -13,6 +13,9 @@ export type TipoPeca =
   | 'joeFlambado'
   | 'uramakiCapa'
   | 'uramakiFlambado'
+  | 'uramakiGrelhado'
+  | 'uramakiSkin'
+  | 'uramakiEmpanado'
   | 'hotRoll'
   | 'hotRollCamarao'
   | 'hotDoce'
@@ -35,6 +38,7 @@ export type Produto = {
   destaque?: string // texto da faixa colorida
   cor?: string
   pecas?: Peca[] // quando existe, o item tem visualização em 3D
+  formato?: 'barca' // servido na barca, em vez da tábua
 }
 
 export type Categoria = { id: string; nome: string; nota?: string; itens: Produto[] }

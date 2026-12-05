@@ -83,3 +83,41 @@ export function organizar(sushi: SushiProduto) {
 
   return { pecas, largura: largura + 1.15, profundidade: profundidade + 0.55 }
 }
+
+// Na barca, cada tipo ocupa colunas atravessadas, da proa (x positivo) para a popa.
+export function organizarNaBarca(sushi: SushiProduto) {
+  const POR_COLUNA = 5
+  const ESPACO = 0.75 // entre as peças de uma coluna
+  const ENTRE_TIPOS = 0.14
+  const colunas: { tipo: TipoPeca; quantidade: number; largura: number }[] = []
+  for (const { tipo, quantidade } of sushi.pecas) {
+    const total = Math.ceil(quantidade / POR_COLUNA)
+    for (let c = 0; c < total; c++) {
+      colunas.push({
+        tipo,
+        quantidade: Math.floor(quantidade / total) + (c < quantidade % total ? 1 : 0),
+        largura: tipo === 'hossomaki' ? 0.68 : 0.76,
+      })
+    }
+  }
+  const novoTipo = (i: number) => i > 0 && colunas[i - 1].tipo !== colunas[i].tipo
+  const comprimento = colunas.reduce((soma, coluna, i) => soma + coluna.largura + (novoTipo(i) ? ENTRE_TIPOS : 0), 0)
+
+  const pecas: PecaNaTabua[] = []
+  let x = comprimento / 2
+  colunas.forEach((coluna, i) => {
+    if (novoTipo(i)) x -= ENTRE_TIPOS
+    for (let j = 0; j < coluna.quantidade; j++) {
+      const semente = 900 + i * 31 + j * 7
+      pecas.push({
+        chave: `${i}-${j}`,
+        tipo: coluna.tipo,
+        semente,
+        posicao: [x - coluna.largura / 2, (j - (coluna.quantidade - 1) / 2) * ESPACO],
+        giro: (semente % 13) * 0.48,
+      })
+    }
+    x -= coluna.largura
+  })
+  return pecas
+}

@@ -90,6 +90,36 @@ function desenho(tipo: TipoPeca): ReactNode {
       </g>
     )
   }
+  if (tipo === 'uramakiGrelhado' || tipo === 'uramakiSkin' || tipo === 'uramakiEmpanado') {
+    return (
+      <g>
+        <circle r={11} fill="#f4efe2" />
+        <circle r={6.5} fill="#102518" />
+        <circle r={5} fill={tipo === 'uramakiEmpanado' ? '#d58f34' : tipo === 'uramakiSkin' ? '#7a4a26' : '#f2a27e'} />
+        {tipo === 'uramakiGrelhado' && (
+          <>
+            <circle r={8.5} fill="#f57f45" />
+            <path d="M -6 -3 L 6 -1 M -5 3 L 5 5 M -3 -6 L 4 6" stroke="#f2c25a" strokeWidth={1.6} />
+          </>
+        )}
+        {tipo === 'uramakiSkin' && (
+          <>
+            <circle r={5.5} fill="#f0a91e" />
+            <g fill="#1c140c">
+              <circle cx={-2} cy={-1} r={0.9} />
+              <circle cx={2} cy={1.5} r={0.9} />
+              <circle cx={0.5} cy={-3} r={0.9} />
+            </g>
+          </>
+        )}
+        <g fill="#241a12">
+          <circle cx={-9} cy={-2} r={0.9} />
+          <circle cx={7} cy={-6} r={0.9} />
+          <circle cx={2} cy={9} r={0.9} />
+        </g>
+      </g>
+    )
+  }
   const uramaki = tipo === 'uramaki'
   return (
     <g>
@@ -110,7 +140,26 @@ function desenho(tipo: TipoPeca): ReactNode {
   )
 }
 
+// A barca vista de cima, com uma fileira de cada tipo.
+function MiniaturaBarca({ sushi }: { sushi: SushiProduto }) {
+  const tipos = sushi.pecas.map((peca) => peca.tipo)
+  return (
+    <svg className="miniatura" viewBox="-50 -50 100 100" aria-hidden="true">
+      <path d="M -49 0 C -44 -17 -30 -21 0 -21 C 30 -21 44 -17 50 -2 C 44 17 30 21 0 21 C -30 21 -44 17 -49 0 Z" fill="#151515" />
+      <path d="M -42 0 C -38 -13 -27 -16 0 -16 C 27 -16 38 -13 43 -1 C 38 13 27 16 0 16 C -27 16 -38 13 -42 0 Z" fill="#232323" />
+      {tipos.map((tipo, coluna) =>
+        [-9, 0, 9].map((y) => (
+          <g key={`${coluna}${y}`} transform={`translate(${(coluna - (tipos.length - 1) / 2) * 15} ${y}) scale(0.4)`}>
+            {desenho(tipo)}
+          </g>
+        )),
+      )}
+    </svg>
+  )
+}
+
 export default function MiniaturaSushi({ sushi }: { sushi: SushiProduto }) {
+  if (sushi.formato === 'barca') return <MiniaturaBarca sushi={sushi} />
   // Mostra no máximo nove peças, alternando os tipos do produto.
   const filas = sushi.pecas.map(({ tipo, quantidade }) => Array<TipoPeca>(quantidade).fill(tipo))
   const pecas: TipoPeca[] = []

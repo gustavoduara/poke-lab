@@ -4,7 +4,7 @@ import { categoria, item, pecas, type Produto } from './catalogo'
 // Preços e descrições precisam ser confirmados com a loja antes de publicar.
 export const categorias = [
   categoria('Vantagens do Dia', [
-    item('Combinado econômico 48 peças', 139, { descricao: '10 uramaki de salmão grelhado com lâmina de salmão e crispy de batata, 10 uramaki skin e maracujá, 10 uramaki de salmão empanado, 10 hot salmão batido e cream cheese e 8 hossomaki de salmão batido.' }),
+    item('Combinado econômico 48 peças', 139, { descricao: '10 uramaki de salmão grelhado com lâmina de salmão e crispy de batata, 10 uramaki skin e maracujá, 10 uramaki de salmão empanado, 10 hot salmão batido e cream cheese e 8 hossomaki de salmão batido.', destaque: 'Na barca', cor: '#8a2f1c', formato: 'barca', pecas: pecas(['hotRoll', 10], ['uramakiGrelhado', 10], ['uramakiSkin', 10], ['uramakiEmpanado', 10], ['hossomaki', 8]) }),
   ]),
   categoria('Lançamentos', [
     item('Niguiri Agüirri', 23, { descricao: 'Arroz japonês empanado, barriga de salmão, cream cheese, cebolinha, tarê artesanal e ovas orange.' }),
