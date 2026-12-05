@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import Amostra from './Amostra'
 import PreviaBowl from './PreviaBowl'
 import PainelDeExtras from './PainelDeExtras'
 import { precoDosExtras, semExtras } from '../data/adicionais'
@@ -109,7 +110,7 @@ export default function VitrinePoke({
           <ul className="receita">
             {ingredientes.map((item) => (
               <li key={item.id} className={colocados.has(item.id) ? 'colocado' : ''}>
-                <span className="amostra" style={{ background: item.cor }} />
+                <Amostra id={item.id} cor={item.cor} />
                 {item.nome}
               </li>
             ))}

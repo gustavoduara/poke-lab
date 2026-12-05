@@ -1,7 +1,13 @@
+import { fotoDe } from '../fotos'
 import { sabores, type IdDoSabor } from './sabores'
 
-// Desenho leve do oniguiri para os cartões, sem carregar o 3D.
+// O oniguiri nos cartões, sem carregar o 3D: a foto tirada do próprio 3D ou, sem ela,
+// um desenho leve.
 export default function MiniaturaOniguiri({ sabor }: { sabor: IdDoSabor }) {
+  const foto = fotoDe('oniguiri', sabor)
+  if (foto) {
+    return <img className="miniatura foto-3d" src={foto} alt="" width={256} height={256} loading="lazy" decoding="async" />
+  }
   const { recheio, molho, verde } = sabores[sabor]
   return (
     <svg className="miniatura" viewBox="-50 -50 100 100" aria-hidden="true">

@@ -235,7 +235,8 @@ function Plastico({ lado, numero }: { lado: 'esquerda' | 'direita'; numero: numb
 
 type PropsPeca = { sabor: IdDoSabor; aoPasso: (passo: number) => void }
 
-function Oniguiri({ sabor, aoPasso }: PropsPeca) {
+// Exportado também para o estúdio, que fotografa o oniguiri pronto para os cartões.
+export function Oniguiri({ sabor, aoPasso }: PropsPeca) {
   const fita = useRef<Group>(null)
   const esquerda = useRef<Group>(null)
   const direita = useRef<Group>(null)

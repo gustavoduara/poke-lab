@@ -138,6 +138,18 @@ nav a.carrinho {
   transform: translateY(46px) rotate(40deg);
 }
 
+/* com as fotos, a capa vira uma faixa de pokes na caixa, sobre a mesa azul */
+.capa-arte .miniatura.foto-3d {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  margin: 0 3px;
+}
+
+.capa-arte .miniatura.foto-3d:nth-child(even) {
+  transform: none;
+}
+
 /* escurece a arte para o texto ficar legível */
 .capa::after {
   content: '';
@@ -477,6 +489,21 @@ select {
   transform: rotate(25deg) scale(1.05);
 }
 
+/* a foto do 3D ocupa o quadro todo e só chega um pouco mais perto */
+.produto-foto:has(> .foto-3d) {
+  overflow: hidden;
+}
+
+.produto-foto .miniatura.foto-3d {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.produto:hover .miniatura.foto-3d {
+  transform: scale(1.06);
+}
+
 .produto-foto.vazio {
   border: 2px dashed #b9c2c5;
   color: var(--destaque);
@@ -596,6 +623,15 @@ select {
   border-radius: 50%;
 }
 
+/* foto do ingrediente, tirada do próprio 3D */
+.amostra.foto {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 55%, #fff 35%, #f1ede8 75%);
+}
+
 footer {
   padding: 32px 16px;
   text-align: center;
@@ -636,22 +672,36 @@ small {
 }
 
 .opcoes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 8px;
 }
 
 .opcao {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 10px;
+  min-height: 64px;
+  padding: 6px 12px 6px 6px;
   border: 2px solid var(--linha);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--painel);
   color: inherit;
   font: inherit;
+  text-align: left;
   cursor: pointer;
+}
+
+/* sem foto, a bolinha de cor fica no lugar dela */
+.opcao > span.amostra {
+  margin: 0 8px;
+}
+
+.opcao-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
 }
 
 .opcao[aria-pressed='true'] {
@@ -921,6 +971,13 @@ small {
     transform 0.3s;
 }
 
+.receita .amostra.foto {
+  width: 30px;
+  height: 30px;
+  margin: -4px 0 -4px -7px;
+  border-radius: 50%;
+}
+
 .receita li.colocado {
   transform: translateY(-2px);
   opacity: 1;
@@ -1186,22 +1243,18 @@ input[type='radio'] {
 
   /* duas colunas de ingredientes, com o preço embaixo do nome */
   .opcoes {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .opcao {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-content: center;
-    column-gap: 8px;
-    min-height: 54px;
-    padding: 8px 10px;
-    text-align: left;
+    gap: 8px;
+    min-height: 56px;
+    padding: 4px 8px 4px 4px;
   }
 
-  .opcao small {
-    grid-column: 2;
+  .opcao .amostra.foto {
+    width: 44px;
+    height: 44px;
   }
 
   fieldset {
@@ -1344,8 +1397,13 @@ input[type='radio'] {
   }
 
   .opcao {
-    padding: 10px;
-    font-size: 0.92rem;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+
+  .opcao .amostra.foto {
+    width: 38px;
+    height: 38px;
   }
 }
 
@@ -2043,7 +2101,7 @@ input[type='radio'] {
   cursor: pointer;
 }
 
-.faixa-oniguiri svg {
+.faixa-oniguiri .miniatura {
   flex: none;
   width: 76px;
   height: 76px;
@@ -2232,6 +2290,13 @@ input[type='radio'] {
 .apresentacao.desenho .miniatura {
   width: auto;
   height: 82%;
+}
+
+.apresentacao.desenho .miniatura.foto-3d {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 /* ===== "Monte seu poke" em destaque ao passar o mouse ou chegar pelo teclado ===== */

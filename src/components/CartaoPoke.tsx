@@ -1,9 +1,9 @@
-import Miniatura from './Miniatura'
+import MiniaturaPoke from './MiniaturaPoke'
 import { moeda } from '../data/moeda'
 import { ingredientesDe, precoDoBowl } from '../data/pedido'
 import type { PokePronto } from '../data/prontos'
 
-// Cartão de produto: texto à esquerda, ilustração à direita e faixa colorida embaixo.
+// Cartão de produto: texto à esquerda, foto à direita e faixa colorida embaixo.
 export default function CartaoPoke({
   poke,
   aoAbrir,
@@ -26,7 +26,7 @@ export default function CartaoPoke({
           </span>
         </span>
         <span className="produto-foto" style={{ background: poke.fundo }}>
-          <Miniatura selecao={poke.selecao} />
+          <MiniaturaPoke poke={poke} />
         </span>
       </span>
       <span className="produto-faixa" style={{ background: poke.cor }}>

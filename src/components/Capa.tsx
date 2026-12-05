@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import Menu from './Menu'
-import Miniatura from './Miniatura'
+import MiniaturaPoke from './MiniaturaPoke'
 import Marca from './Marca'
 import MiniaturaSushi from '../sushi/MiniaturaSushi'
 import { loja, textoDaTaxa } from '../loja'
@@ -10,15 +10,13 @@ import { gruposEm3D } from '../data/sushi'
 import { useCarrinho } from '../estado/carrinho'
 import { useSituacaoDaLoja } from '../horario'
 
-// A capa é desenhada com as próprias ilustrações do cardápio, sem usar fotos.
+// A capa é feita com as imagens do próprio cardápio: os pokes da casa na caixa.
 function Arte() {
   if (loja.arteDaCapa === 'sushi') {
     const pratos = gruposEm3D().flatMap((grupo) => grupo.itens)
     return pratos.slice(0, 6).map((prato) => <MiniaturaSushi key={prato.id} sushi={prato} />)
   }
-  return [...pokesProntos, ...pokesProntos.slice(0, 2)].map((poke, i) => (
-    <Miniatura key={i} selecao={poke.selecao} />
-  ))
+  return [...pokesProntos, ...pokesProntos.slice(0, 2)].map((poke, i) => <MiniaturaPoke key={i} poke={poke} logo />)
 }
 
 // Topo da página inicial: capa ilustrada, identificação da loja e forma de entrega.
