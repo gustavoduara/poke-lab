@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import Amostra from '../components/Amostra'
 import { etapas, precoBase } from '../data/cardapio'
 import { moeda } from '../data/moeda'
 
@@ -17,7 +18,7 @@ export default function Cardapio() {
             <ul className="itens">
               {etapa.opcoes.map((opcao) => (
                 <li key={opcao.id}>
-                  <span className="amostra" style={{ background: opcao.cor }} />
+                  <Amostra id={opcao.id} cor={opcao.cor} />
                   {opcao.nome}
                   <span className="valor">
                     {opcao.preco > 0 ? `+ ${moeda(opcao.preco)}` : 'incluso'}

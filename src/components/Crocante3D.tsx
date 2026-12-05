@@ -13,7 +13,8 @@ import { useQueda } from './animacao'
 
 export type TipoCrocante = 'gergelim' | 'nori' | 'couve'
 
-const estilos = {
+// Exportados também para o estúdio, que fotografa cada crocante sozinho.
+export const estilosDosCrocantes = {
   gergelim: {
     forma: new SphereGeometry(1, 8, 6),
     cores: ['#f2e2b6', '#e8d6a8', '#d9bf85', '#3a2e22'],
@@ -43,7 +44,7 @@ type Props = { tipo: TipoCrocante; ordem: number; fatias: number[]; temBase: boo
 // Os crocantes são salpicados por cima de tudo.
 export default function Crocante3D({ tipo, ordem, fatias, temBase }: Props) {
   const ref = useRef<InstancedMesh>(null)
-  const { forma, cores, escala, quantidade, aspereza } = estilos[tipo]
+  const { forma, cores, escala, quantidade, aspereza } = estilosDosCrocantes[tipo]
 
   const itens = useMemo(() => {
     const sortear = criarSorteio(7001 + ordem * 3571)

@@ -2,13 +2,14 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, InstancedMesh, Matrix4, Object3D, Quaternion, Vector3 } from 'three'
 import type { Camada, Receita } from './receitas'
 import { useQueda } from './animacao'
-import { useModelo } from './modelos'
+import { useModelo, type Modelo } from './modelos'
 import { useNivel } from '../qualidade'
 import { apoio, centroFatia, criarSorteio } from './terreno'
 
 type Props = { receita: Receita; fatia: number; temBase: boolean }
 
-function CamadaRepetida({ camada, pecas }: { camada: Camada; pecas: Matrix4[] }) {
+// Exportada também para o estúdio, que fotografa cada ingrediente sozinho.
+export function CamadaRepetida({ camada, pecas }: { camada: Camada; pecas: Matrix4[] }) {
   const ref = useRef<InstancedMesh>(null)
   const leve = useNivel() === 'leve'
 
@@ -55,30 +56,31 @@ function CamadaRepetida({ camada, pecas }: { camada: Camada; pecas: Matrix4[] })
     </instancedMesh>
   )
 }
+// Com o modelo pronto, ele ocupa o lugar do desenho por código.
+export function receitaComModelo(original: Receita, modelo: Modelo | null): Receita {
+  if (!modelo || !original.modelo) return original
+  const { tamanho, quantidade, altura, inclinacao } = original.modelo
+  return {
+    quantidade,
+    altura,
+    inclinacao,
+    camadas: [
+      {
+        forma: modelo.forma,
+        textura: modelo.textura,
+        cores: ['#ffffff', '#fff3ec', '#ffece2'],
+        escala: [tamanho, tamanho, tamanho],
+        brilho: 0.42,
+        molhado: true,
+      },
+    ],
+  }
+}
 
 // Um punhado de um ingrediente, amontoado em uma fatia do bowl.
 export default function Porcao3D({ receita: original, fatia, temBase }: Props) {
   const modelo = useModelo(original.modelo?.url)
-  // Com o modelo pronto, ele ocupa o lugar do desenho por código.
-  const receita = useMemo<Receita>(() => {
-    if (!modelo || !original.modelo) return original
-    const { tamanho, quantidade, altura, inclinacao } = original.modelo
-    return {
-      quantidade,
-      altura,
-      inclinacao,
-      camadas: [
-        {
-          forma: modelo.forma,
-          textura: modelo.textura,
-          cores: ['#ffffff', '#fff3ec', '#ffece2'],
-          escala: [tamanho, tamanho, tamanho],
-          brilho: 0.42,
-          molhado: true,
-        },
-      ],
-    }
-  }, [original, modelo])
+  const receita = useMemo(() => receitaComModelo(original, modelo), [original, modelo])
   const pecas = useMemo(() => {
     const sortear = criarSorteio(101 + fatia * 977)
     const [cx, cz] = centroFatia(fatia)

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { etapas, type Etapa } from '../data/cardapio'
 import { ingredientesDe, podeAdicionar, precoDoBowl } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
+import Amostra from './Amostra'
 import PreviaBowl from './PreviaBowl'
 import { carregar } from '../carregamento/carregar'
 import { moeda } from '../data/moeda'
@@ -78,9 +79,11 @@ export default function Montador() {
                       disabled={bloqueado}
                       onClick={() => alternar(etapa, opcao.id)}
                     >
-                      <span className="amostra" style={{ background: opcao.cor }} />
-                      {opcao.nome}
-                      {opcao.preco > 0 && <small>+ {moeda(opcao.preco)}</small>}
+                      <Amostra id={opcao.id} cor={opcao.cor} />
+                      <span className="opcao-texto">
+                        {opcao.nome}
+                        {opcao.preco > 0 && <small>+ {moeda(opcao.preco)}</small>}
+                      </span>
                     </button>
                   )
                 })}

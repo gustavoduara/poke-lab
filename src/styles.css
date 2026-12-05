@@ -596,6 +596,20 @@ select {
   border-radius: 50%;
 }
 
+/* foto do ingrediente, tirada do próprio 3D */
+.amostra.foto {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 55%, #fff 35%, #f1ede8 75%);
+}
+
+.itens .amostra.foto {
+  width: 44px;
+  height: 44px;
+}
+
 footer {
   padding: 32px 16px;
   text-align: center;
@@ -636,22 +650,36 @@ small {
 }
 
 .opcoes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 8px;
 }
 
 .opcao {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 10px;
+  min-height: 64px;
+  padding: 6px 12px 6px 6px;
   border: 2px solid var(--linha);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--painel);
   color: inherit;
   font: inherit;
+  text-align: left;
   cursor: pointer;
+}
+
+/* sem foto, a bolinha de cor fica no lugar dela */
+.opcao > span.amostra {
+  margin: 0 8px;
+}
+
+.opcao-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
 }
 
 .opcao[aria-pressed='true'] {
@@ -921,6 +949,13 @@ small {
     transform 0.3s;
 }
 
+.receita .amostra.foto {
+  width: 30px;
+  height: 30px;
+  margin: -4px 0 -4px -7px;
+  border-radius: 50%;
+}
+
 .receita li.colocado {
   transform: translateY(-2px);
   opacity: 1;
@@ -1186,22 +1221,18 @@ input[type='radio'] {
 
   /* duas colunas de ingredientes, com o preço embaixo do nome */
   .opcoes {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .opcao {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-content: center;
-    column-gap: 8px;
-    min-height: 54px;
-    padding: 8px 10px;
-    text-align: left;
+    gap: 8px;
+    min-height: 56px;
+    padding: 4px 8px 4px 4px;
   }
 
-  .opcao small {
-    grid-column: 2;
+  .opcao .amostra.foto {
+    width: 44px;
+    height: 44px;
   }
 
   fieldset {
@@ -1344,8 +1375,13 @@ input[type='radio'] {
   }
 
   .opcao {
-    padding: 10px;
-    font-size: 0.92rem;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+
+  .opcao .amostra.foto {
+    width: 38px;
+    height: 38px;
   }
 }
 

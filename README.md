@@ -25,6 +25,7 @@ Site de um restaurante de poke com um montador de bowl: a pessoa escolhe cada in
 - [x] Bisnaga em 3D aplicando o molho
 - [x] Sushi: peças avulsas e combinados em 3D, com maçarico animado
 - [x] Tela de carregamento com a logo e círculo de progresso
+- [x] Fotos dos ingredientes no montador e no cardápio, tiradas do próprio 3D (sem foto, aparece a bolinha de cor)
 
 O restaurante, o cardápio e os preços são fictícios. Nenhum pedido é enviado ou cobrado, e não há servidor: o carrinho fica salvo apenas no navegador.
 
@@ -41,4 +42,10 @@ O restaurante, o cardápio e os preços são fictícios. Nenhum pedido é enviad
 ```bash
 npm install
 npm run dev
+```
+
+Depois de mudar ou acrescentar um ingrediente, refaça as fotos dele a partir do 3D (precisa do Google Chrome instalado):
+
+```bash
+npm run fotos
 ```
