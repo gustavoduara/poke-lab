@@ -6,12 +6,16 @@ export const loja = {
   nome: 'Temakeria Lages',
   endereco: 'Avenida Marechal Floriano, 326 · Lages',
   // o aviso de aberto ou fechado fica em horario.ts
-  destaques: [
-    'temakis/temaki-de-salmao-flambado-180g',
-    'combinados/25-pecas-apaixonados-por-salmao',
-    'uramaki-especial/dragon-trufado-de-aspargos',
-  ],
-  chamadaComFogo: 'temakis/temaki-de-salmao-flambado-180g',
+  // o poke que se monta sozinho no topo da página, como o das fotos da loja
+  pokeDaCapa: {
+    base: ['meioAMeio'],
+    proteina: ['camarao'],
+    complementos: ['morango', 'creamCheese', 'manga', 'crispyCouve'],
+    molho: ['sourCream'],
+    cortesia: ['cebolinha'],
+  } as Record<string, string[]>,
+  // primeiro destaque abaixo do montador: o combinado servido na barca
+  barca: 'vantagens-do-dia/combinado-economico-48-pecas',
   prazoEntrega: 'Entrega e retirada',
   prazoRetirada: 'Retirada no balcão, sem taxa',
   taxaEntrega: null as number | null, // null: calculada pelo endereço

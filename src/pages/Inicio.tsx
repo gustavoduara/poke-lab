@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import BowlApresentacao from '../components/BowlApresentacao'
 import Capa from '../components/Capa'
 import CartaoPoke from '../components/CartaoPoke'
 import CartaoProduto from '../components/CartaoProduto'
@@ -18,6 +19,8 @@ import VitrineSushi from '../sushi/VitrineSushi'
 import { carregar } from '../carregamento/carregar'
 import { loja } from '../loja'
 import PedirDeNovo from '../vendas/PedirDeNovo'
+// imagem tirada do próprio 3D da barca, na vitrine do sushi
+import fotoDaBarca from '../assets/fotos/barca.webp'
 
 const ID_DO_POKE = 'monte-seu-poke'
 
@@ -75,11 +78,7 @@ export default function Inicio() {
   const mostrarPoke =
     pokes.length > 0 ||
     combina(loja.tituloDoPoke, ...etapas.flatMap((etapa) => etapa.opcoes.map((opcao) => opcao.nome)))
-  const destaques = loja.destaques
-    .map(produtoPorId)
-    .filter((produto) => produto !== undefined)
-    .filter(temPecas)
-  const comFogo = produtoPorId(loja.chamadaComFogo)
+  const barca = produtoPorId(loja.barca)
   const filtradas = categorias.map((categoria) => ({
     ...categoria,
     itens: categoria.itens.filter((p) => combina(categoria.nome, p.nome, p.descricao)),
@@ -101,46 +100,40 @@ export default function Inicio() {
       <Capa />
 
       <div className="faixa-central">
-        <section className="chamadas" aria-label="Destaques da casa">
-          {comFogo && temPecas(comFogo) && (
-            <button type="button" className="promo" onClick={() => abrirSushi(comFogo)}>
-              <span>
-                <small>Direto do maçarico</small>
-                <strong>veja o salmão flambar em 3D</strong>
-                <em>Ver o temaki flambado →</em>
-              </span>
-              <span className="promo-icone" aria-hidden="true">
-                <svg viewBox="0 0 64 64" width="56" height="56">
-                  <path
-                    d="M34 6c3 12 16 17 16 31a18 18 0 0 1-36 0c0-8 4-13 8-17 0 6 3 9 6 10-2-9 1-17 6-24Z"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
+        {/* O montador é o principal do site: vem primeiro, já se montando em 3D. */}
+        <section className="destaque-poke" aria-labelledby="titulo-montar">
+          <div className="destaque-poke-texto">
+            <p className="etiqueta">Monte do seu jeito, em 3D</p>
+            <h2 id="titulo-montar">{loja.tituloDoPoke}</h2>
+            <p>
+              Escolha a base, a proteína, os complementos e o molho. Cada ingrediente cai na tigela na
+              hora, do jeito que o seu poke vai ficar.
+            </p>
+            <p className="destaque-poke-preco">
+              A partir de <b>{moeda(precoAPartirDe)}</b>
+            </p>
+            <button type="button" className="botao" data-montar onClick={montarDoZero}>
+              Começar a montar
             </button>
-          )}
-          <button type="button" className="promo secundaria" data-montar onClick={montarDoZero}>
-            <span>
-              <small>Monte do seu jeito</small>
-              <strong>seu poke em 3D</strong>
-              <em>Começar com o pote vazio →</em>
-            </span>
-          </button>
+          </div>
+          <div className="destaque-poke-palco">
+            <BowlApresentacao selecao={loja.pokeDaCapa} />
+          </div>
         </section>
 
-        {destaques.length > 0 && (
-          <section className="secao" aria-labelledby="titulo-destaques">
-            <h2 id="titulo-destaques">Destaques do sushi</h2>
-            <ul className="produtos">
-              {destaques.map((sushi) => (
-                <li key={sushi.id}>
-                  <CartaoSushi sushi={sushi} aoAbrir={() => abrirSushi(sushi)} />
-                </li>
-              ))}
-            </ul>
+        {/* Logo abaixo, o destaque da casa: o combinado servido na barca. */}
+        {barca && temPecas(barca) && (
+          <section className="destaque-barca" aria-labelledby="titulo-barca">
+            <button type="button" className="barca-chamada" onClick={() => abrirSushi(barca)}>
+              <img src={fotoDaBarca} alt="" width={960} height={600} loading="lazy" />
+              <span className="barca-texto">
+                <small>Destaque da casa · servido na barca</small>
+                <strong id="titulo-barca">{barca.nome}</strong>
+                <span className="barca-descricao">{barca.descricao}</span>
+                <span className="barca-preco">{moeda(barca.preco)}</span>
+                <em>Ver a barca em 3D →</em>
+              </span>
+            </button>
           </section>
         )}
 

@@ -2084,6 +2084,139 @@ input[type='radio'] {
   padding-left: 0;
 }
 
+/* ===== destaques da página inicial: o montador e a barca ===== */
+.destaque-poke {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 28px;
+  margin-top: 28px;
+  padding: 28px;
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.destaque-poke-texto h2 {
+  margin: 6px 0 12px;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  line-height: 1.05;
+}
+
+.destaque-poke-texto p {
+  color: var(--suave);
+}
+
+.destaque-poke-preco b {
+  color: var(--texto);
+  font-size: 1.25rem;
+}
+
+.destaque-poke .botao {
+  margin-top: 10px;
+}
+
+.destaque-poke-palco {
+  height: clamp(300px, 36vw, 430px);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--palco);
+}
+
+.destaque-barca {
+  margin-top: 18px;
+}
+
+.barca-chamada {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #121214;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.barca-chamada img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.barca-texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 32px;
+}
+
+.barca-texto small {
+  color: #f2a784;
+  font-weight: 600;
+}
+
+.barca-texto strong {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.1;
+}
+
+.barca-descricao {
+  color: #c9c9cf;
+  font-size: 0.92rem;
+}
+
+.barca-preco {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.barca-texto em {
+  color: #f2a784;
+  font-style: normal;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barca-chamada img {
+    transition: transform 0.4s ease;
+  }
+
+  .barca-chamada:hover img,
+  .barca-chamada:focus-visible img {
+    transform: scale(1.03);
+  }
+}
+
+@media (max-width: 760px) {
+  .destaque-poke {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+    padding: 18px;
+  }
+
+  .destaque-poke-palco {
+    order: -1;
+    height: 300px;
+  }
+
+  .barca-chamada {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .barca-texto {
+    padding: 18px 20px 22px;
+  }
+}
+
 /* desenho que substitui o 3D da abertura em aparelhos fracos */
 .apresentacao.desenho {
   display: grid;
