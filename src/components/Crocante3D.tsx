@@ -10,7 +10,8 @@ import {
   SphereGeometry,
   TorusGeometry,
 } from 'three'
-import { alturaSuperficie, criarSorteio } from './terreno'
+import { criarSorteio, pontoNoRecipiente } from './terreno'
+import type { Relevo } from './relevo'
 import { useQueda } from './animacao'
 
 export type TipoCrocante = keyof typeof estilos
@@ -39,10 +40,11 @@ const estilos = {
     aspereza: 0.85,
   },
   cebolinha: {
-    forma: new TorusGeometry(1, 0.34, 6, 12).rotateX(Math.PI / 2),
+    // rodelinhas finas, mais largas do que altas
+    forma: new TorusGeometry(1, 0.26, 6, 14).rotateX(Math.PI / 2),
     cores: ['#4f9a34', '#6fb546', '#3d8428', '#8cc85a'],
-    escala: [0.04, 0.04, 0.04],
-    quantidade: 85,
+    escala: [0.045, 0.032, 0.045],
+    quantidade: 75,
     aspereza: 0.5,
   },
   algaPicada: {
@@ -103,10 +105,10 @@ const estilos = {
   },
 }
 
-type Props = { tipo: TipoCrocante; ordem: number; fatias: number[]; temBase: boolean }
+type Props = { tipo: TipoCrocante; ordem: number; relevo: Relevo }
 
-// Os crocantes são salpicados por cima de tudo.
-export default function Crocante3D({ tipo, ordem, fatias, temBase }: Props) {
+// Os crocantes são salpicados por cima de tudo e pousam onde caem.
+export default function Crocante3D({ tipo, ordem, relevo }: Props) {
   const ref = useRef<InstancedMesh>(null)
   const { forma, cores, escala, quantidade, aspereza } = estilos[tipo]
 
@@ -115,14 +117,9 @@ export default function Crocante3D({ tipo, ordem, fatias, temBase }: Props) {
     return Array.from({ length: quantidade }, (_, i) => {
       const raio = Math.sqrt(sortear()) * 1.28
       const angulo = sortear() * Math.PI * 2
-      const x = Math.cos(angulo) * raio
-      const z = Math.sin(angulo) * raio
+      const [x, z] = pontoNoRecipiente(raio, angulo)
       const objeto = new Object3D()
-      objeto.position.set(
-        x,
-        alturaSuperficie(x, z, fatias, temBase) + sortear() * 0.04 + ordem * 0.015,
-        z,
-      )
+      objeto.position.set(x, relevo.topo(x, z) + escala[1] * 0.7 + sortear() * 0.012 + ordem * 0.006, z)
       objeto.rotation.set(
         (sortear() - 0.5) * 0.8,
         sortear() * Math.PI * 2,
@@ -132,7 +129,7 @@ export default function Crocante3D({ tipo, ordem, fatias, temBase }: Props) {
       objeto.updateMatrix()
       return { matriz: objeto.matrix.clone(), cor: new Color(cores[i % cores.length]) }
     })
-  }, [ordem, fatias, temBase, quantidade, cores, escala])
+  }, [ordem, relevo, quantidade, cores, escala])
 
   useLayoutEffect(() => {
     const malha = ref.current

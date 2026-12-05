@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { MathUtils, PerspectiveCamera, Spherical, Vector3 } from 'three'
+import { recipiente } from './recipiente'
 
-export const POSICAO_INICIAL: [number, number, number] = [0, 3.7, 5.3]
+export const POSICAO_INICIAL = recipiente.camera
 
 type Props = {
   distancia: number | null // distância para ver a coluna inteira; null com o bowl montado

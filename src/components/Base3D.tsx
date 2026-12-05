@@ -4,14 +4,13 @@ import { useAnimacao, useQueda } from './animacao'
 import { folha, grao, graoLeve, texturaFolha } from './bases'
 import { estilos, mix, salada } from './estilosBase'
 import { useNivel } from '../qualidade'
-import { RAIO_BASE, alturaBase, criarSorteio } from './terreno'
+import { RAIO_BASE, alturaBase, criarSorteio, normalDaParede, pontoNoRecipiente } from './terreno'
+import { recipiente } from './recipiente'
 
 export type TipoBase = keyof typeof estilos
 
-// Lateral da base, rente à parte de dentro do pote [raio, altura].
-const lateral: [number, number][] = [
-  [1.04, -0.5], [1.26, -0.36], [1.45, -0.11], [1.54, 0.08], [1.5, 0.15],
-]
+// Lateral da base, rente à parte de dentro do recipiente [raio, altura].
+const lateral = recipiente.lateral
 
 const perfilMonte = [
   ...[[0, -0.48], [0.5, -0.48], [0.64, -0.54], [0.9, -0.545]].map(
@@ -38,6 +37,25 @@ function pontoLateral(avanco: number) {
 
 type Parte = { folhas: boolean; cores: string[]; inicio: number; arco: number }
 
+const PRA_CIMA = new Vector3(0, 1, 0)
+const AO_LONGO = new Vector3(1, 0, 0)
+
+// Folhas em pé junto à parede, passando da borda, como no poke servido.
+function folhaEmPe(sortear: () => number, inicio: number, arco: number, cor: string, reforco: number) {
+  const angulo = inicio + sortear() * arco
+  const [nx, nz] = normalDaParede(angulo)
+  const [x, z] = pontoNoRecipiente(1.36 + sortear() * 0.08, angulo)
+  const direcao = PRA_CIMA.clone().multiplyScalar(0.94).add(new Vector3(nx, 0, nz).multiplyScalar(0.34)).normalize()
+  const tamanho = (0.58 + sortear() * 0.24) * reforco
+  const objeto = new Object3D()
+  objeto.quaternion.setFromUnitVectors(AO_LONGO, direcao)
+  objeto.rotateX(sortear() * Math.PI * 2)
+  objeto.position.set(x, 0.12 + sortear() * 0.06, z).addScaledVector(direcao, tamanho * 0.45)
+  objeto.scale.setScalar(tamanho)
+  objeto.updateMatrix()
+  return { matriz: objeto.matrix.clone(), cor: new Color(cor) }
+}
+
 function Itens({ folhas: ehFolha, cores, inicio, arco }: Parte) {
   const ref = useRef<InstancedMesh>(null)
   const leve = useNivel() === 'leve'
@@ -52,20 +70,17 @@ function Itens({ folhas: ehFolha, cores, inicio, arco }: Parte) {
   const itens = useMemo(() => {
     const sortear = criarSorteio(42)
     return Array.from({ length: quantidade }, (_, i) => {
+      if (i >= noTopo && ehFolha && i % 4 === 0) return folhaEmPe(sortear, inicio, arco, cores[i % cores.length], reforco)
       if (i >= noTopo) {
         const { raio, altura, normal } = pontoLateral(sortear())
         const angulo = inicio + sortear() * arco
-        const fora = new Vector3(
-          Math.cos(angulo) * normal.x,
-          normal.y,
-          Math.sin(angulo) * normal.x,
-        )
+        const [nx, nz] = normalDaParede(angulo)
+        const fora = new Vector3(nx * normal.x, normal.y, nz * normal.x)
         const objeto = new Object3D()
         // As folhas ficam um pouco mais para dentro para não atravessar o pote.
         const recuo = ehFolha ? -0.07 : 0
-        objeto.position
-          .set(Math.cos(angulo) * raio, altura, Math.sin(angulo) * raio)
-          .addScaledVector(fora, recuo)
+        const [px, pz] = pontoNoRecipiente(raio, angulo)
+        objeto.position.set(px, altura, pz).addScaledVector(fora, recuo)
         // Deita o item na parede e depois gira em um ângulo qualquer.
         objeto.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), fora)
         objeto.rotateY(sortear() * Math.PI * 2)
@@ -80,8 +95,7 @@ function Itens({ folhas: ehFolha, cores, inicio, arco }: Parte) {
       const raio = Math.sqrt(sortear()) * (RAIO_BASE - (ehFolha ? 0.2 : 0.06))
       const angulo = inicio + sortear() * arco
       const objeto = new Object3D()
-      const x = Math.cos(angulo) * raio
-      const z = Math.sin(angulo) * raio
+      const [x, z] = pontoNoRecipiente(raio, angulo)
       // Pequenos montinhos deixam o arroz soltinho em vez de liso.
       const relevo = ehFolha ? 0 : Math.max(0, Math.sin(x * 7.5) * Math.cos(z * 6.5)) * 0.055
       objeto.position.set(x, alturaBase(raio) + relevo + sortear() * (ehFolha ? 0.08 : 0.045), z)

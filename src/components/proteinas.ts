@@ -10,9 +10,9 @@ import {
 
 // Atum cru: vermelho profundo com as linhas suaves do músculo.
 export const texturaAtum = criarTextura(311, (ctx, lado, sortear) => {
-  pintarFundo(ctx, lado, '#a31a33')
-  manchar(ctx, lado, sortear, 40, ['190,40,60', '112,8,30', '206,66,80'], 0.55)
-  riscar(ctx, lado, sortear, 800, ['rgba(214,70,86,0.28)', 'rgba(105,10,28,0.28)'], 18, 0.2)
+  pintarFundo(ctx, lado, '#a81f2a')
+  manchar(ctx, lado, sortear, 40, ['188,42,46', '112,12,20', '206,68,70'], 0.55)
+  riscar(ctx, lado, sortear, 800, ['rgba(214,74,76,0.28)', 'rgba(105,12,20,0.28)'], 18, 0.2)
   ctx.strokeStyle = 'rgba(232,130,138,0.4)'
   for (let y = -30; y < lado + 30; y += 36 + sortear() * 20) {
     ctx.lineWidth = 2 + sortear() * 2

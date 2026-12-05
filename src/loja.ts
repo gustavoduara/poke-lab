@@ -33,6 +33,10 @@ export const loja = {
     'sobremesa/joe-romeu-e-julieta-5-pecas',
     'bebidas/agua-mineral',
   ],
+  // o poke é servido numa tigela de cerâmica, com as porções cobrindo a base
+  recipiente: 'ceramica' as 'plastico' | 'ceramica',
+  setores: { proteina: 1, complemento: 4 },
+  tamanhoDosIngredientes: 1.35,
   tituloDoPoke: 'Monte seu Poke',
   embalagem: {
     caixa: '#1c1c1c',

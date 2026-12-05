@@ -1,12 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Color, InstancedMesh, Matrix4, Object3D, Quaternion, Vector3 } from 'three'
+import { Color, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three'
 import type { Camada, Receita } from './receitas'
 import { useQueda } from './animacao'
-import { useModelo } from './modelos'
 import { useNivel } from '../qualidade'
-import { apoio, centroFatia, criarSorteio } from './terreno'
 
-type Props = { receita: Receita; fatia: number; temBase: boolean }
+type Props = { receita: Receita; pecas: Matrix4[] }
 
 function CamadaRepetida({ camada, pecas }: { camada: Camada; pecas: Matrix4[] }) {
   const ref = useRef<InstancedMesh>(null)
@@ -56,59 +54,8 @@ function CamadaRepetida({ camada, pecas }: { camada: Camada; pecas: Matrix4[] })
   )
 }
 
-// Um punhado de um ingrediente, amontoado em uma fatia do bowl.
-export default function Porcao3D({ receita: original, fatia, temBase }: Props) {
-  const modelo = useModelo(original.modelo?.url)
-  // Com o modelo pronto, ele ocupa o lugar do desenho por código.
-  const receita = useMemo<Receita>(() => {
-    if (!modelo || !original.modelo) return original
-    const { tamanho, quantidade, altura, inclinacao } = original.modelo
-    return {
-      quantidade,
-      altura,
-      inclinacao,
-      camadas: [
-        {
-          forma: modelo.forma,
-          textura: modelo.textura,
-          cores: ['#ffffff', '#fff3ec', '#ffece2'],
-          escala: [tamanho, tamanho, tamanho],
-          brilho: 0.42,
-          molhado: true,
-        },
-      ],
-    }
-  }, [original, modelo])
-  const pecas = useMemo(() => {
-    const sortear = criarSorteio(101 + fatia * 977)
-    const [cx, cz] = centroFatia(fatia)
-    return Array.from({ length: receita.quantidade }, (_, i) => {
-      // O ângulo áureo distribui os pedaços sem empilhar todos no mesmo ponto.
-      const distancia = 0.4 * Math.sqrt((i + 0.5) / receita.quantidade)
-      const giro = i * 2.4
-      const x = cx + Math.cos(giro) * distancia
-      const z = cz + Math.sin(giro) * distancia
-      const objeto = new Object3D()
-      objeto.position.set(
-        x,
-        apoio(Math.hypot(x, z), temBase) +
-          receita.altura +
-          // Quanto mais perto do centro da porção, mais alto o pedaço.
-          Math.max(0, 1 - distancia / 0.38) * 0.15 +
-          (i % 3) * 0.018,
-        z,
-      )
-      objeto.rotation.set(
-        (sortear() - 0.5) * receita.inclinacao,
-        sortear() * Math.PI * 2,
-        (sortear() - 0.5) * receita.inclinacao,
-      )
-      objeto.scale.setScalar(1.1 + sortear() * 0.25)
-      objeto.updateMatrix()
-      return objeto.matrix.clone()
-    })
-  }, [receita, fatia, temBase])
-
+// Uma porção de um ingrediente, com os pedaços já arrumados no seu setor.
+export default function Porcao3D({ receita, pecas }: Props) {
   return (
     <group>
       {receita.camadas.map((camada, i) => (

@@ -12,6 +12,7 @@ import { criarTextura, manchar, pintarFundo, pontilhar } from './formas'
 import { cuboSalmao, texturaSalmao } from './salmao'
 import { cuboAtum, cuboTofu, texturaAtum } from './proteinas'
 import { cuboManga, texturaManga } from './manga'
+import { meioMorango, texturaMorango } from './morango'
 import type { Camada, Receita } from './receitas'
 
 // Ingredientes montados a partir de poucas formas básicas, mudando cor, tamanho e quantidade.
@@ -192,13 +193,21 @@ const receitas: Record<string, Receita> = {
     0.4,
     camada(rolinho, ['#dc9c42', '#cc8a32'], [0.34, 0.085, 0.085], { textura: casquinha, relevo: 1.4, brilho: 0.6 }),
   ),
-  morango: porcao(
-    11,
-    0.08,
-    0.7,
-    camada(meiaEsfera, ['#d42a36', '#c21f2c', '#e03843'], [0.1, 0.17, 0.1], { brilho: 0.3, molhado: true, posicao: [0, -0.07, 0] }),
-    camada(disco, ['#f3868a'], [0.095, 0.015, 0.095], { posicao: [0, -0.07, 0] }),
-  ),
+  // metades com o corte para cima, mostrando o miolo claro
+  morango: {
+    ...porcao(
+      11,
+      0.05,
+      0.35,
+      camada(meioMorango, ['#ffffff', '#fff0f0', '#ffe6e6'], [0.24, 0.24, 0.24], {
+        textura: texturaMorango,
+        brilho: 0.35,
+        molhado: true,
+        relevo: 0.5,
+      }),
+    ),
+    peca: { largura: 0.23, altura: 0.11 },
+  },
   abacaxi: porcao(
     15,
     0.09,

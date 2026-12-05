@@ -1,14 +1,53 @@
-// Funções compartilhadas para posicionar os ingredientes dentro do bowl.
+// Funções compartilhadas para posicionar os ingredientes dentro do recipiente.
+import { recipiente } from './recipiente'
 
-export const RAIO_BASE = 1.5
+const P = recipiente.expoente
 
-// Altura do monte da base conforme a distância do centro do bowl.
-export const alturaBase = (raio: number) => 0.15 + 0.25 * (1 - (raio / RAIO_BASE) ** 2)
+// Quanto a boca do recipiente se afasta de um círculo em cada direção (1 no redondo).
+export function fatorDaBoca(angulo: number) {
+  if (P === 2) return 1
+  const c = Math.abs(Math.cos(angulo))
+  const s = Math.abs(Math.sin(angulo))
+  return 1 / (c ** P + s ** P) ** (1 / P)
+}
 
-// Parte de dentro do bowl [raio, altura], usada quando não há base.
-const fundo: [number, number][] = [
-  [0, -0.53], [0.35, -0.52], [0.75, -0.45], [1.17, -0.26], [1.46, 0.05], [1.62, 0.4],
-]
+// Leva um ponto pensado num círculo (raio e ângulo) para dentro do recipiente.
+export function pontoNoRecipiente(raio: number, angulo: number): [number, number] {
+  const r = raio * fatorDaBoca(angulo)
+  return [Math.cos(angulo) * r, Math.sin(angulo) * r]
+}
+
+// O caminho inverso: a que raio do círculo corresponde um ponto do recipiente.
+export function raioNoRecipiente(x: number, z: number) {
+  if (P === 2) return Math.hypot(x, z)
+  return (Math.abs(x) ** P + Math.abs(z) ** P) ** (1 / P)
+}
+
+// Direção da parede, para fora, em cada ângulo.
+export function normalDaParede(angulo: number): [number, number] {
+  const c = Math.cos(angulo)
+  const s = Math.sin(angulo)
+  if (P === 2) return [c, s]
+  const gx = Math.sign(c) * Math.abs(c) ** (P - 1)
+  const gz = Math.sign(s) * Math.abs(s) ** (P - 1)
+  const n = Math.hypot(gx, gz) || 1
+  return [gx / n, gz / n]
+}
+
+// Meia largura da boca numa faixa paralela ao eixo x, para um raio do círculo.
+export function meiaLarguraNaFaixa(z: number, raio: number) {
+  const resto = raio ** P - Math.abs(z) ** P
+  return resto > 0 ? resto ** (1 / P) : 0
+}
+
+export const RAIO_BASE = recipiente.raioBase
+const [CENTRO_DA_BASE, BEIRA_DA_BASE] = recipiente.topoBase
+
+// Altura do monte da base conforme a distância do centro.
+export const alturaBase = (raio: number) =>
+  BEIRA_DA_BASE + (CENTRO_DA_BASE - BEIRA_DA_BASE) * Math.max(0, 1 - (raio / RAIO_BASE) ** 2)
+
+const fundo = recipiente.fundo
 
 function alturaFundo(raio: number) {
   const i = fundo.findIndex(([r]) => r >= raio)
@@ -18,11 +57,11 @@ function alturaFundo(raio: number) {
   return y0 + ((raio - r0) / (r1 - r0)) * (y1 - y0)
 }
 
-// Onde um ingrediente se apoia: sobre a base ou direto no fundo do bowl.
+// Onde um ingrediente se apoia: sobre a base ou direto no fundo do recipiente.
 export const apoio = (raio: number, temBase: boolean) =>
   temBase ? alturaBase(raio) : alturaFundo(raio)
 
-// Sorteio com semente: o bowl fica igual a cada vez que o item é escolhido.
+// Sorteio com semente: o poke fica igual a cada vez que o item é escolhido.
 export function criarSorteio(semente: number) {
   let estado = semente
   return () => {
@@ -31,24 +70,6 @@ export function criarSorteio(semente: number) {
   }
 }
 
-// O bowl é dividido em seis fatias, uma para cada proteína ou complemento.
-export const fatiasProteina = [0, 3]
-export const fatiasComplemento = [1, 4, 2, 5]
-export const RAIO_FATIA = 0.9
-
-export function centroFatia(fatia: number): [number, number] {
-  const angulo = (fatia * Math.PI) / 3 + 0.5
-  return [Math.cos(angulo) * RAIO_FATIA, Math.sin(angulo) * RAIO_FATIA]
-}
-
-// Altura do topo do bowl em um ponto, contando os montinhos das fatias ocupadas.
-export function alturaSuperficie(x: number, z: number, fatias: number[], temBase: boolean) {
-  const chao = apoio(Math.hypot(x, z), temBase)
-  const relevo = fatias.reduce((maior, fatia) => {
-    const [cx, cz] = centroFatia(fatia)
-    // Vale 1 no meio da porção e cai até 0 na borda do monte.
-    const proximidade = (0.5 - Math.hypot(x - cx, z - cz)) / 0.38
-    return Math.max(maior, Math.min(1, proximidade))
-  }, 0)
-  return chao + 0.065 + relevo * 0.29
-}
+// Até onde as porções chegam, do centro para a borda (no raio do círculo).
+export const R_DENTRO = 0.06
+export const R_FORA = 1.47
