@@ -26,6 +26,12 @@ export const loja = {
     'bebidas/agua-mineral-500ml',
     'entradas/edamame',
   ],
+  // o poke vai numa caixa quadrada de papel, com as porções cobrindo a base
+  recipiente: 'caixa' as 'plastico' | 'ceramica' | 'caixa',
+  setores: { proteina: 2, complemento: 4 },
+  tamanhoDosIngredientes: 1.3,
+  // mesa azul pintada a pincel, como o fundo das fotos da loja
+  mesa: 'pintada' as 'madeira' | 'pintada',
   tituloDoPoke: 'Monte seu Poke e Pokes da Casa',
   embalagem: {
     caixa: '#fbfbf7',

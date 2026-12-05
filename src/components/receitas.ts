@@ -40,6 +40,8 @@ export type Receita = {
   altura: number // distância entre o centro do pedaço e onde ele se apoia
   inclinacao: number
   camadas: Camada[]
+  // Largura e altura de um pedaço, quando a forma não mede 1 (modelos prontos, por exemplo).
+  peca?: { largura: number; altura: number }
   // Modelo pronto que substitui as camadas quando termina de baixar.
   modelo?: { url: string; tamanho: number; quantidade: number; altura: number; inclinacao: number }
 }
@@ -97,7 +99,7 @@ export const receitas: Record<string, Receita> = {
     altura: 0.11,
     inclinacao: 0.45,
     // menor e em maior quantidade, como no poke da loja
-    modelo: { url: camaraoGlb, tamanho: 0.4, quantidade: 9, altura: 0.09, inclinacao: 0.55 },
+    modelo: { url: camaraoGlb, tamanho: 0.33, quantidade: 9, altura: 0.09, inclinacao: 0.55 },
     camadas: [
       {
         forma: corpoCamarao,

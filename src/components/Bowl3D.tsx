@@ -8,6 +8,11 @@ import { useVigiarContexto } from './falha3d'
 import { useEconomia } from './useEconomia'
 import { useNivel, useParado } from '../qualidade'
 import Pote3D from './Pote3D'
+import PoteCeramica from './PoteCeramica'
+import CaixaPapel3D, { TampaDePapel } from './CaixaPapel3D'
+import Mesa3D from './Mesa3D'
+import Hashi3D from './Hashi3D'
+import { TIPO_DE_RECIPIENTE, recipiente } from './recipiente'
 import Tampa3D from './Tampa3D'
 import Base3D, { type TipoBase } from './Base3D'
 import Porcao3D from './Porcao3D'
@@ -15,14 +20,13 @@ import Molho3D from './Molho3D'
 import Crocante3D, { type TipoCrocante } from './Crocante3D'
 import Camada3D, { type Destino } from './Camada3D'
 import CameraGuiada, { POSICAO_INICIAL } from './CameraGuiada'
-import { receitas } from './receitas'
+import { usePorcoes } from './porcoes'
 import {
-  RAIO_FATIA,
-  apoio,
-  centroFatia,
-  fatiasComplemento,
-  fatiasProteina,
-} from './terreno'
+  centroDoSetor,
+  setorDaProteina,
+  setorDoComplemento,
+  vagasDeComplemento,
+} from './arranjo'
 import { useFatiasFixas } from './fatias'
 import { idsDaCamada, ingredientesDe, type Selecao } from '../data/pedido'
 
@@ -61,10 +65,22 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
   const molho = idsDaCamada(pedido, 'molho')[0]
   const dadosDoMolho = ingredientesDe(pedido).find((item) => item.id === molho)
   const crocantes = idsDaCamada(pedido, 'crocante')
-  const proteinas = useFatiasFixas(idsDaCamada(pedido, 'proteina'), fatiasProteina)
-  const complementos = useFatiasFixas(idsDaCamada(pedido, 'complemento'), fatiasComplemento)
-  const porcoes = [...proteinas, ...complementos]
-  const fatiasOcupadas = porcoes.map((porcao) => porcao.fatia)
+  const idsDeProteina = idsDaCamada(pedido, 'proteina')
+  // Cada complemento guarda o seu lugar enquanto estiver no pedido.
+  const complementos = useFatiasFixas(idsDaCamada(pedido, 'complemento'), vagasDeComplemento)
+  const lugares = [
+    ...idsDeProteina.map((id, i) => ({
+      id,
+      setor: setorDaProteina(i, idsDeProteina.length),
+      semente: 101 + i * 977,
+    })),
+    ...complementos.map(({ id, fatia }) => ({
+      id,
+      setor: setorDoComplemento(fatia),
+      semente: 2101 + fatia * 977,
+    })),
+  ]
+  const { porcoes, relevo } = usePorcoes(lugares, !!base)
 
   // A coluna, de baixo para cima: pote, base, porções, molho e crocantes.
   const ordem = [
@@ -124,7 +140,13 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
         onPointerOut={() => (document.body.style.cursor = '')}
       >
         <Camada3D centro={[0, 0, 0]} destino={destino('pote', 0.58)}>
-          <Pote3D />
+          {TIPO_DE_RECIPIENTE === 'ceramica' ? (
+            <PoteCeramica />
+          ) : TIPO_DE_RECIPIENTE === 'caixa' ? (
+            <CaixaPapel3D />
+          ) : (
+            <Pote3D />
+          )}
         </Camada3D>
 
         {base && (
@@ -133,42 +155,35 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
           </Camada3D>
         )}
 
-        {porcoes.map(({ id, fatia }) => {
-          const [x, z] = centroFatia(fatia)
-          return (
-            <Camada3D
-              key={id}
-              centro={[x, apoio(RAIO_FATIA, !!base) + 0.12, z]}
-              destino={destino(id, 1.15)}
-            >
-              <Porcao3D receita={receitas[id]} fatia={fatia} temBase={!!base} />
-            </Camada3D>
-          )
-        })}
+        {porcoes.map(({ id, setor, receita, pecas }) => (
+          <Camada3D key={id} centro={centroDoSetor(setor, !!base)} destino={destino(id, 1.15)}>
+            <Porcao3D receita={receita} pecas={pecas} />
+          </Camada3D>
+        ))}
 
         {molho && (
           <Camada3D key={molho} centro={[0, topo, 0]} destino={destino(molho, 0.7)}>
-            <Molho3D molho={dadosDoMolho!} fatias={fatiasOcupadas} temBase={!!base} />
+            <Molho3D molho={dadosDoMolho!} relevo={relevo} />
           </Camada3D>
         )}
 
         {crocantes.map((id, i) => (
           <Camada3D key={id} centro={[0, topo, 0]} destino={destino(id, 0.72)}>
-            <Crocante3D
-              tipo={id as TipoCrocante}
-              ordem={i}
-              fatias={fatiasOcupadas}
-              temBase={!!base}
-            />
+            <Crocante3D tipo={id as TipoCrocante} ordem={i} relevo={relevo} />
           </Camada3D>
         ))}
       </group>
 
-      {fechado && <Tampa3D />}
+      {/* pedido feito: a tampa fecha o pote de plástico; na caixa, a tampa de papel vem com o hashi */}
+      {fechado && !separado && TIPO_DE_RECIPIENTE === 'plastico' && <Tampa3D />}
+      {fechado && !separado && TIPO_DE_RECIPIENTE === 'caixa' && <TampaDePapel />}
+      {fechado && !separado && TIPO_DE_RECIPIENTE !== 'plastico' && <Hashi3D />}
+
+      {recipiente.mesa && <Mesa3D y={recipiente.chao} visivel={!separado} />}
 
       {/* esta sombra no chão custa um desenho a mais por quadro */}
       {!separado && !leve && (
-        <ContactShadows position={[0, -0.59, 0]} opacity={0.3} scale={6} blur={2.4} far={2} />
+        <ContactShadows position={[0, recipiente.chao + 0.003, 0]} opacity={0.34} scale={6} blur={2.4} far={2} />
       )}
 
       <CameraGuiada distancia={separado ? distancia : null} cancelada={arrastando} />

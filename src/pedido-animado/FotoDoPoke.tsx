@@ -8,8 +8,12 @@ import Molho3D from '../components/Molho3D'
 import Porcao3D from '../components/Porcao3D'
 import { haModeloChegando } from '../components/modelos'
 import { SemAnimacao } from '../components/animacao'
-import { receitas } from '../components/receitas'
-import { fatiasComplemento, fatiasProteina } from '../components/terreno'
+import { usePorcoes } from '../components/porcoes'
+import {
+  setorDaProteina,
+  setorDoComplemento,
+  vagasDeComplemento,
+} from '../components/arranjo'
 import { idsDaCamada, ingredientesDe, type Selecao } from '../data/pedido'
 
 // Inclinação que combina com a abertura da caixa desenhada (cerca de 32 graus).
@@ -36,11 +40,16 @@ export default function FotoDoPoke({ selecao, aoFotografar }: Props) {
   const base = idsDaCamada(selecao, 'base')[0] as TipoBase | undefined
   const idDoMolho = idsDaCamada(selecao, 'molho')[0]
   const molho = ingredientesDe(selecao).find((item) => item.id === idDoMolho)
-  const porcoes = [
-    ...idsDaCamada(selecao, 'proteina').map((id, i) => ({ id, fatia: fatiasProteina[i] })),
-    ...idsDaCamada(selecao, 'complemento').map((id, i) => ({ id, fatia: fatiasComplemento[i] })),
+  const proteinas = idsDaCamada(selecao, 'proteina')
+  const lugares = [
+    ...proteinas.map((id, i) => ({ id, setor: setorDaProteina(i, proteinas.length), semente: 101 + i * 977 })),
+    ...idsDaCamada(selecao, 'complemento').map((id, i) => ({
+      id,
+      setor: setorDoComplemento(vagasDeComplemento[i]),
+      semente: 2101 + vagasDeComplemento[i] * 977,
+    })),
   ]
-  const ocupadas = porcoes.map((porcao) => porcao.fatia)
+  const { porcoes, relevo } = usePorcoes(lugares, !!base)
 
   return (
     <div className="estudio" aria-hidden="true">
@@ -58,18 +67,12 @@ export default function FotoDoPoke({ selecao, aoFotografar }: Props) {
         <Luzes sombras />
         <SemAnimacao.Provider value={true}>
           {base && <Base3D tipo={base} />}
-          {porcoes.map(({ id, fatia }) => (
-            <Porcao3D key={id} receita={receitas[id]} fatia={fatia} temBase={!!base} />
+          {porcoes.map(({ id, receita, pecas }) => (
+            <Porcao3D key={id} receita={receita} pecas={pecas} />
           ))}
-          {molho && <Molho3D molho={molho} fatias={ocupadas} temBase={!!base} />}
+          {molho && <Molho3D molho={molho} relevo={relevo} />}
           {idsDaCamada(selecao, 'crocante').map((id, i) => (
-            <Crocante3D
-              key={id}
-              tipo={id as TipoCrocante}
-              ordem={i}
-              fatias={ocupadas}
-              temBase={!!base}
-            />
+            <Crocante3D key={id} tipo={id as TipoCrocante} ordem={i} relevo={relevo} />
           ))}
         </SemAnimacao.Provider>
         <Disparo aoFotografar={aoFotografar} />
