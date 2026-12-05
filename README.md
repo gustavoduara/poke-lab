@@ -13,7 +13,8 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 - Cardápio completo com abas por categoria, busca e sacola ao lado
 - Monte seu Poke em 3D com as opções da loja: proteína (define o preço), base, 4 complementos, molho e cortesia
 - Sushi em 3D: temakis, hot rolls, combinados, uramakis, joes, niguiris e sashimi, com maçarico nos flambados
-- Abertura com o sushi em destaque
+- Página inicial com o Monte seu Poke em destaque e, logo abaixo, o combinado de 48 peças servido na barca em 3D
+- Fotos dos ingredientes no montador, tiradas do próprio 3D (sem foto, aparece a bolinha de cor)
 - Aviso de aberto ou fechado pelo horário de Lages (18h às 23h30)
 - Tela de carregamento com a marca, pedido simulado e animação da embalagem
 
@@ -27,6 +28,7 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 - [ ] Arquivo oficial da logo (a marca atual é desenhada por código) e fotos próprias
 - [ ] Itens e preços, copiados do cardápio público em 28/11/2026
 - [ ] As ilustrações em 3D são aproximadas: conferir recheios e acabamentos com a loja
+- [ ] As fotos dos ingredientes são imagens do 3D, não fotos reais: trocar pelas da loja, se houver
 - [ ] Quantidade de peças não informada no cardápio: o 3D mostra 10 no Hot Roll Salmão e 5 no Uramaki Flambado; o Combo Kids mostra 3 fatias para os 50g de sashimi
 - [ ] Pokes prontos da casa, se houver, para voltarem como cartões
 - [ ] Folgas e feriados, que o aviso de horário ainda não considera
@@ -48,4 +50,10 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 ```bash
 npm install
 npm run dev
+```
+
+Depois de mudar ou acrescentar um ingrediente, refaça as fotos dele a partir do 3D (precisa do Google Chrome instalado):
+
+```bash
+npm run fotos
 ```

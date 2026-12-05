@@ -14,9 +14,9 @@ import { criarSorteio, pontoNoRecipiente } from './terreno'
 import type { Relevo } from './relevo'
 import { useQueda } from './animacao'
 
-export type TipoCrocante = keyof typeof estilos
+export type TipoCrocante = keyof typeof estilosDosCrocantes
 
-const estilos = {
+export const estilosDosCrocantes = {
   gergelim: {
     forma: new SphereGeometry(1, 8, 6),
     cores: ['#f2e2b6', '#e8d6a8', '#d9bf85', '#3a2e22'],
@@ -110,7 +110,7 @@ type Props = { tipo: TipoCrocante; ordem: number; relevo: Relevo }
 // Os crocantes são salpicados por cima de tudo e pousam onde caem.
 export default function Crocante3D({ tipo, ordem, relevo }: Props) {
   const ref = useRef<InstancedMesh>(null)
-  const { forma, cores, escala, quantidade, aspereza } = estilos[tipo]
+  const { forma, cores, escala, quantidade, aspereza } = estilosDosCrocantes[tipo]
 
   const itens = useMemo(() => {
     const sortear = criarSorteio(7001 + ordem * 3571)

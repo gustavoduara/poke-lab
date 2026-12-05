@@ -13,7 +13,7 @@ export type Porcao = Lugar & { receita: Receita; pecas: Matrix4[] }
 const comModelo = new WeakMap<Receita, Receita>()
 
 // Com o modelo pronto, ele ocupa o lugar do desenho feito por código.
-function receitaPronta(original: Receita, modelo: Modelo | undefined): Receita {
+export function receitaPronta(original: Receita, modelo: Modelo | undefined): Receita {
   if (!modelo || !original.modelo) return original
   let receita = comModelo.get(original)
   if (!receita) {

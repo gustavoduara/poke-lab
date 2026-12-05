@@ -4,6 +4,7 @@ import { etapas, limites } from '../data/cardapio'
 import type { Etapa } from '../data/tipos'
 import { etapaPendente, ingredientesDe, precoDoBowl, type Selecao } from '../data/pedido'
 import { useCarrinho } from '../estado/carrinho'
+import Amostra from './Amostra'
 import PreviaBowl from './PreviaBowl'
 import CompartilharPoke from '../vendas/CompartilharPoke'
 import { decodificarPoke } from '../vendas/link'
@@ -149,9 +150,11 @@ export default function Montador() {
                       disabled={bloqueado}
                       onClick={() => alternar(etapa, opcao.id)}
                     >
-                      <span className="amostra" style={{ background: opcao.cor }} />
-                      {opcao.nome}
-                      {opcao.preco > 0 && <small>+ {moeda(opcao.preco)}</small>}
+                      <Amostra id={opcao.id} cor={opcao.cor} />
+                      <span className="opcao-texto">
+                        {opcao.nome}
+                        {opcao.preco > 0 && <small>+ {moeda(opcao.preco)}</small>}
+                      </span>
                     </button>
                   )
                 })}
