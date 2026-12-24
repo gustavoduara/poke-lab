@@ -1,31 +1,25 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import {
   CanvasTexture,
-  Color,
   DoubleSide,
   ExtrudeGeometry,
   Group,
-  InstancedMesh,
   MathUtils,
   MeshPhysicalMaterial,
   NeutralToneMapping,
-  Object3D,
   Shape,
-  SphereGeometry,
   SRGBColorSpace,
   Vector2,
-  Vector3,
 } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import Luzes from '../components/Luzes'
 import Desempenho from '../components/Desempenho'
 import { useAnimacao } from '../components/animacao'
 import { useVigiarContexto } from '../components/falha3d'
 import { useEconomia } from '../components/useEconomia'
-import { criarSorteio } from '../components/terreno'
-import { texturaNori } from '../sushi/formas'
+import { folhaDeAlga, graosDoTriangulo, recheioDoOniguiri } from '../comida/oniguiri'
+import { materialDe } from '../comida/superficies'
 import { useNivel, useParado } from '../qualidade'
 import { sabores, type IdDoSabor } from './sabores'
 
@@ -69,109 +63,29 @@ function criarMetade(lado: -1 | 1) {
 }
 
 const metades = { esquerda: criarMetade(-1), direita: criarMetade(1) }
-const formaDoGrao = new SphereGeometry(1, 7, 5)
-const painelDeAlga = new RoundedBoxGeometry(1.08, 0.92, 0.025, 2, 0.01).translate(0, 0.46, 0)
+
+const painelDeAlga = folhaDeAlga(1.08, 0.92)
 
 // Arroz soltinho: grãos nas duas faces e em volta das bordas.
 function Graos() {
-  const ref = useRef<InstancedMesh>(null)
   const leve = useNivel() === 'leve'
-  const quantidade = leve ? 320 : 800
-  const matrizes = useMemo(() => {
-    const sortear = criarSorteio(8123)
-    const cantos = [TOPO, ESQUERDA, DIREITA]
-    return Array.from({ length: quantidade }, (_, i) => {
-      const grao = new Object3D()
-      let normal: Vector3
-      if (i % 3 === 2) {
-        // borda
-        const lado = Math.floor(sortear() * 3)
-        const a = cantos[lado]
-        const b = cantos[(lado + 1) % 3]
-        const ponto = a.clone().lerp(b, 0.14 + sortear() * 0.72)
-        const fora = new Vector2(-(a.y - b.y), a.x - b.x).normalize()
-        if (fora.dot(ponto) < 0) fora.negate()
-        normal = new Vector3(fora.x, fora.y, 0)
-        grao.position.set(ponto.x + fora.x * 0.1, ponto.y + fora.y * 0.1, (sortear() - 0.5) * 0.42)
-      } else {
-        // uma das faces: ponto sorteado dentro do triângulo
-        let u = sortear()
-        let v = sortear()
-        if (u + v > 1) {
-          u = 1 - u
-          v = 1 - v
-        }
-        const face = i % 2 ? 1 : -1
-        normal = new Vector3(0, 0, face)
-        grao.position.set(
-          (TOPO.x + u * (ESQUERDA.x - TOPO.x) + v * (DIREITA.x - TOPO.x)) * 0.92,
-          (TOPO.y + u * (ESQUERDA.y - TOPO.y) + v * (DIREITA.y - TOPO.y)) * 0.92,
-          face * 0.352,
-        )
-      }
-      grao.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), normal)
-      grao.rotateY(sortear() * Math.PI * 2)
-      const tamanho = (leve ? 1.35 : 1) * (0.85 + sortear() * 0.3)
-      grao.scale.set(0.07 * tamanho, 0.028 * tamanho, 0.034 * tamanho)
-      grao.updateMatrix()
-      return grao.matrix.clone()
-    })
-  }, [quantidade, leve])
-
-  useLayoutEffect(() => {
-    const malha = ref.current
-    if (!malha) return
-    const tons = ['#fffdf6', '#f6f0e2', '#efe8d8'].map((cor) => new Color(cor))
-    matrizes.forEach((matriz, i) => {
-      malha.setMatrixAt(i, matriz)
-      malha.setColorAt(i, tons[i % tons.length])
-    })
-    malha.instanceMatrix.needsUpdate = true
-    if (malha.instanceColor) malha.instanceColor.needsUpdate = true
-    malha.computeBoundingSphere()
-  }, [matrizes])
-
-  return (
-    <instancedMesh ref={ref} args={[formaDoGrao, undefined, quantidade]} dispose={null} castShadow>
-      <meshPhysicalMaterial roughness={0.45} clearcoat={leve ? 0 : 0.35} />
-    </instancedMesh>
-  )
+  const forma = useMemo(() => graosDoTriangulo(criarTriangulo().getSpacedPoints(240).slice(0, -1), leve), [leve])
+  useEffect(() => () => forma.dispose(), [forma])
+  return <mesh geometry={forma} material={materialDe('arroz', leve)} castShadow receiveShadow dispose={null} />
 }
 
 // Um pouco do recheio por cima, para reconhecer o sabor.
 function Recheio({ sabor }: { sabor: IdDoSabor }) {
-  const { recheio, molho, verde } = sabores[sabor]
+  const leve = useNivel() === 'leve'
+  const { carne, molho, verde } = sabores[sabor]
+  const partes = useMemo(() => recheioDoOniguiri(carne, molho, verde, leve), [carne, molho, verde, leve])
+  useEffect(() => () => partes.forEach(({ forma }) => forma.dispose()), [partes])
   return (
-    <group position={[0, 0.3, 0.37]}>
-      {[
-        [-0.12, -0.02, 0.15],
-        [0.11, -0.03, 0.14],
-        [0, 0.1, 0.14],
-        [0.01, -0.07, 0.12],
-      ].map(([x, y, raio]) => (
-        <mesh key={`${x}${y}`} position={[x, y, 0.02]} scale={[1, 0.85, 0.55]} castShadow>
-          <icosahedronGeometry args={[raio, 2]} />
-          <meshPhysicalMaterial color={recheio} roughness={0.4} clearcoat={0.5} />
-        </mesh>
+    // deitado de frente para quem olha
+    <group position={[0, 0.27, 0.34]} rotation-x={Math.PI / 2} scale={1.22}>
+      {partes.map(({ superficie, forma }) => (
+        <mesh key={superficie} geometry={forma} material={materialDe(superficie, leve)} castShadow receiveShadow dispose={null} />
       ))}
-      {[-0.07, 0.05].map((y, i) => (
-        <mesh key={y} position={[0, y, 0.12]} rotation-z={Math.PI / 2 + (i ? 0.3 : -0.25)}>
-          <cylinderGeometry args={[0.018, 0.018, 0.34, 8]} />
-          <meshPhysicalMaterial color={molho} roughness={0.15} clearcoat={1} />
-        </mesh>
-      ))}
-      {verde &&
-        [
-          [-0.11, 0.05],
-          [0.09, 0.07],
-          [0.02, -0.1],
-          [0.14, -0.06],
-        ].map(([x, y]) => (
-          <mesh key={`${x}${y}`} position={[x, y, 0.14]} rotation-x={0.4}>
-            <torusGeometry args={[0.028, 0.012, 6, 12]} />
-            <meshStandardMaterial color="#5a9a30" roughness={0.5} />
-          </mesh>
-        ))}
     </group>
   )
 }
@@ -243,6 +157,7 @@ export function Oniguiri({ sabor, aoPasso }: PropsPeca) {
   const frente = useRef<Group>(null)
   const costas = useRef<Group>(null)
   const passo = useRef(-1)
+  const leve = useNivel() === 'leve'
 
   const animar = useCallback(
     (tempo: number) => {
@@ -285,16 +200,14 @@ export function Oniguiri({ sabor, aoPasso }: PropsPeca) {
   useAnimacao(TOTAL, animar)
 
   const alga = (
-    <mesh geometry={painelDeAlga} castShadow receiveShadow dispose={null}>
-      <meshStandardMaterial map={texturaNori} bumpMap={texturaNori} bumpScale={0.8} roughness={0.55} />
-    </mesh>
+    <mesh geometry={painelDeAlga} material={materialDe('nori', leve)} castShadow receiveShadow dispose={null} />
   )
 
   return (
     <>
       <group position-y={0.84}>
         <mesh geometry={bolinho} castShadow receiveShadow dispose={null}>
-          <meshStandardMaterial color="#efe9da" roughness={0.75} />
+          <meshStandardMaterial color="#f3ecdd" roughness={0.75} />
         </mesh>
         <Graos />
         <Recheio sabor={sabor} />

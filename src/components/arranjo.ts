@@ -46,8 +46,7 @@ export function centroDoSetor(setor: Setor, temBase: boolean): [number, number, 
 }
 
 function medidas(receita: Receita) {
-  const [sx, sy, sz] = receita.camadas[0].escala
-  const { largura, altura } = receita.peca ?? { largura: Math.sqrt(sx * sz), altura: sy }
+  const { largura, altura } = receita.peca
   return {
     pegada: largura * 1.22 * TAMANHO, // largura média de um pedaço
     alturaDaPeca: altura * 1.22 * TAMANHO,
@@ -62,7 +61,7 @@ function pontos(setor: Setor, passo: number, sortear: () => number, andar: numbe
   const abertura = (setor.fim - setor.inicio) * (andar ? 0.62 : 1)
   const vao = R_FORA - R_DENTRO
   const comeco = andar ? R_DENTRO + vao * 0.16 : R_DENTRO
-  const fim = andar ? R_DENTRO + vao * 0.74 : R_FORA - passo * 0.38
+  const fim = andar ? R_DENTRO + vao * 0.74 : R_FORA - passo * 0.47
   const aneis = Math.max(1, Math.round((fim - comeco - passo * 0.5) / (passo * 0.88)) + 1)
   const lista: Ponto[] = []
   for (let a = 0; a < aneis; a++) {
@@ -97,7 +96,7 @@ export function arranjar(
   const passo = pegada * 0.85 * aumento
   const lista = [
     ...pontos(setor, passo, sortear, 0),
-    ...pontos(setor, passo * 1.05, sortear, 1),
+    ...(receita.raso ? [] : pontos(setor, passo * 1.05, sortear, 1)),
   ].slice(0, limite)
 
   return lista.map(({ raio, angulo, andar }) => {

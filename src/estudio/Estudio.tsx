@@ -1,14 +1,11 @@
 // Estúdio das fotos do cardápio: monta uma coisa por vez (um ingrediente, um poke da
 // casa na caixa ou um oniguiri) e tira a foto. Usado só por
 // ferramentas/fotos-dos-ingredientes.mjs; não entra no site publicado.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei'
 import {
   CatmullRomCurve3,
-  Color,
-  DoubleSide,
-  InstancedMesh,
   LatheGeometry,
   MeshStandardMaterial,
   NeutralToneMapping,
@@ -22,7 +19,8 @@ import {
 import Luzes from '../components/Luzes'
 import Base3D, { type TipoBase } from '../components/Base3D'
 import CaixaPapel3D from '../components/CaixaPapel3D'
-import Crocante3D, { estilosDosCrocantes, type TipoCrocante } from '../components/Crocante3D'
+import Crocante3D, { Pitada } from '../components/Crocante3D'
+import { crocante, type TipoCrocante } from '../comida/crocantes'
 import Molho3D from '../components/Molho3D'
 import Porcao3D from '../components/Porcao3D'
 import { texturaDaMesa } from '../components/Mesa3D'
@@ -90,25 +88,16 @@ declare global {
   }
 }
 
-// Tamanho de verdade de um pedaço: as formas redondas medem 2 de diâmetro, os cubos 1.
-function tamanhoDaPeca(receita: Receita) {
-  if (receita.peca) return receita.peca
-  const { forma, escala } = receita.camadas[0]
-  if (!forma.boundingBox) forma.computeBoundingBox()
-  const caixa = forma.boundingBox!.getSize(new Vector3())
-  return { largura: Math.sqrt(caixa.x * escala[0] * caixa.z * escala[2]), altura: caixa.y * escala[1] }
-}
-
 // A porção como vai para o pote, com o mesmo número de pedaços: a maioria lado a
 // lado numa espiral e uns poucos por cima, no meio, formando um montinho.
 function montar(receita: Receita) {
   const sortear = criarSorteio(4243)
   const media = 1.225 * TAMANHO // os pedaços variam entre 1,1 e 1,35 do tamanho
-  const peca = tamanhoDaPeca(receita)
+  const { peca } = receita
   const largura = peca.largura * media
   const espaco = largura * 0.92 * 0.53 // cada pedaço ocupa o seu lugar na espiral
   const total = receita.quantidade
-  const deCima = Math.floor(total * 0.25)
+  const deCima = receita.raso ? 0 : Math.floor(total * 0.25)
   const embaixo = total - deCima
   const raioDeBaixo = espaco * Math.sqrt(embaixo)
   const lugares = [
@@ -146,43 +135,41 @@ function Montinho({ receita: original }: { receita: Receita }) {
   )
 }
 
-// Crocantes amontoados: são muitos e miúdos, como uma pitada.
+// Crocantes amontoados, como uma pitada.
 function Crocantes({ tipo }: { tipo: TipoCrocante }) {
-  const { forma, cores, escala, aspereza } = estilosDosCrocantes[tipo]
-  const ref = useRef<InstancedMesh>(null)
-  // pela área de cada pedaço: os compridos e finos, como a batata palha, ficam juntinhos
-  const tamanho = Math.sqrt(escala[0] * escala[2]) * 1.3
-  const raio = tamanho * 6.5
-  const quantidade = 300
-  const matrizes = useMemo(() => {
+  const estilo = crocante(tipo)
+  const { partes, raio } = useMemo(() => {
+    const [forma] = estilo.formas
+    forma.computeBoundingBox()
+    const { min, max } = forma.boundingBox!
+    const tamanho = Math.max(max.x - min.x, max.z - min.z)
+    const alto = max.y - min.y
+    // os miúdos vão aos punhados; os grandes, poucos
+    const quantidade = Math.round(Math.min(260, Math.max(9, estilo.quantidade * 0.9)))
+    const raio = tamanho * 0.42 * Math.sqrt(quantidade) ** (tamanho > 0.15 ? 0.85 : 1)
     const sortear = criarSorteio(811)
     const objeto = new Object3D()
-    return Array.from({ length: quantidade }, () => {
-      const r = Math.sqrt(sortear()) * raio
-      const angulo = sortear() * Math.PI * 2
-      const altura = (1 - (r / raio) ** 2) * raio * 0.38
-      objeto.position.set(Math.cos(angulo) * r, altura - sortear() * tamanho * 0.5 + escala[1], Math.sin(angulo) * r)
-      objeto.rotation.set(sortear() * Math.PI, sortear() * Math.PI, sortear() * Math.PI)
-      objeto.scale.set(escala[0], escala[1], escala[2])
+    const itens = Array.from({ length: quantidade }, (_, i) => {
+      // em espiral, para o punhado ficar redondo
+      const r = ((i + sortear()) / quantidade) ** 0.72 * raio
+      const angulo = i * 2.39996 + sortear() * 0.9
+      const monte = (1 - (r / raio) ** 2) * raio * 0.42
+      objeto.position.set(Math.cos(angulo) * r, monte * (0.35 + sortear() * 0.65) + alto * 0.5, Math.sin(angulo) * r)
+      objeto.rotation.set((sortear() - 0.5) * 1.8, sortear() * Math.PI * 2, (sortear() - 0.5) * 1.8)
       objeto.updateMatrix()
       return objeto.matrix.clone()
     })
-  }, [raio, tamanho, escala])
-  useLayoutEffect(() => {
-    const malha = ref.current
-    if (!malha) return
-    matrizes.forEach((matriz, i) => {
-      malha.setMatrixAt(i, matriz)
-      malha.setColorAt(i, new Color(cores[i % cores.length]))
-    })
-    malha.instanceMatrix.needsUpdate = true
-    if (malha.instanceColor) malha.instanceColor.needsUpdate = true
-  }, [matrizes, cores])
+    const partes = estilo.formas.map((forma, n) => ({
+      forma,
+      matrizes: itens.filter((_, i) => i % estilo.formas.length === n),
+    }))
+    return { partes, raio }
+  }, [estilo])
   return (
     <group scale={1 / raio}>
-      <instancedMesh ref={ref} args={[forma, undefined, quantidade]} castShadow receiveShadow>
-        <meshStandardMaterial roughness={aspereza} side={DoubleSide} />
-      </instancedMesh>
+      {partes.map(({ forma, matrizes }, n) => (
+        <Pitada key={n} forma={forma} matrizes={matrizes} estilo={estilo} primeira={n} />
+      ))}
     </group>
   )
 }
