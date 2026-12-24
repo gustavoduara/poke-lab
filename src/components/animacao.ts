@@ -50,6 +50,7 @@ export function useQueda(
     (tempo: number) => {
       const malha = ref.current
       if (!malha) return
+      malha.userData.finais = matrizes // a tampa consulta onde cada pedaço para
       const matriz = new Matrix4()
       matrizes.forEach((final, i) => {
         const inicio = atraso + (i / matrizes.length) * espalhamento

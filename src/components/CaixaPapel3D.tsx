@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
   BufferGeometry,
   CanvasTexture,
   FrontSide,
   Group,
   LatheGeometry,
+  MathUtils,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   RepeatWrapping,
@@ -13,6 +14,7 @@ import {
   ShapeGeometry,
   Vector2,
 } from 'three'
+import { acomodar, type Acomodacao } from './acomodar'
 import { useAnimacao } from './animacao'
 import { manchar, pintarFundo, pontilhar } from './formas'
 import { criarSorteio, fatorDaBoca } from './terreno'
@@ -129,7 +131,9 @@ export default function CaixaPapel3D() {
 
 // ---------- tampa ----------
 
-const TOPO = BORDA + 0.075
+const TOPO = BORDA + 0.075 // o mais baixo que a tampa pode ser
+const TOPO_MAXIMO = BORDA + 0.44
+const ALTURA_DA_QUEDA = 2.6
 const SAIA = 1.665 // raio da aba que desce por fora da borda
 
 // Contorno da boca no plano, para o topo da tampa.
@@ -204,39 +208,62 @@ function texturaDaTampa() {
 
 // Aba da tampa, que desce por fora da borda da caixa. O perfil vai de baixo
 // para cima, para a face visível ficar para fora.
-const PERFIL_DA_ABA = pontos([
-  [SAIA - 0.004, BORDA - 0.075], [SAIA + 0.016, BORDA - 0.07], [SAIA + 0.012, TOPO - 0.05],
-  [SAIA, TOPO - 0.012], [SAIA - 0.02, TOPO],
-])
+const perfilDaAba = (topo: number) =>
+  pontos([
+    [SAIA - 0.004, BORDA - 0.075], [SAIA + 0.016, BORDA - 0.07], [SAIA + 0.012, topo - 0.05],
+    [SAIA, topo - 0.012], [SAIA - 0.02, topo],
+  ])
 
 const DURACAO = 1.1
+const ENCOSTA = 0.8 // parte da descida em que a tampa chega à caixa
+const ACOMODA = 0.35 // e em que a comida começa a se ajeitar
+const SOBRA = 0.8 // segundos a mais, para o que ainda estava caindo
 
-export function TampaDePapel() {
+type PropsDaTampa = { comida: RefObject<Group | null>; espera?: number }
+
+export function TampaDePapel({ comida, espera = 0 }: PropsDaTampa) {
   const grupo = useRef<Group>(null)
-  const { topo, aba, matTopo, matAba } = useMemo(() => {
+  const [arrumada, setArrumada] = useState<Acomodacao | null>(null)
+  const topoDaTampa = arrumada?.altura ?? TOPO
+
+  // A tampa tem a altura do poke montado; o que passa da caixa vai para dentro.
+  useLayoutEffect(() => {
+    if (!comida.current) return
+    const nova = acomodar(comida.current, TOPO, TOPO_MAXIMO)
+    setArrumada(nova)
+    return () => nova.aplicar(0)
+  }, [comida])
+
+  const { topo, matTopo, matAba } = useMemo(() => {
     const papel = texturaDoPapel()
     return {
       topo: criarTopo(),
-      aba: girarNaBoca(PERFIL_DA_ABA),
       matTopo: new MeshStandardMaterial({ map: texturaDaTampa(), roughness: 0.86 }),
       matAba: new MeshStandardMaterial({ color: '#f5f3ea', map: papel, roughness: 0.88 }),
     }
   }, [])
+  const aba = useMemo(() => girarNaBoca(perfilDaAba(topoDaTampa)), [topoDaTampa])
 
   // Desce de cima, levemente inclinada, e encaixa com um quique.
-  const descer = useCallback((tempo: number) => {
-    const p = Math.min(1, tempo / DURACAO)
-    const y =
-      p < 0.8 ? 2.6 * (1 - (p / 0.8) ** 2) : 0.06 * Math.sin(((p - 0.8) / 0.2) * Math.PI)
-    if (!grupo.current) return
-    grupo.current.position.y = y
-    grupo.current.rotation.z = 0.3 * (1 - Math.min(1, p / 0.8))
-  }, [])
-  useAnimacao(DURACAO, descer)
+  const descer = useCallback(
+    (decorrido: number) => {
+      const p = MathUtils.clamp((decorrido - espera) / DURACAO, 0, 1)
+      if (!grupo.current) return
+      grupo.current.visible = decorrido >= espera
+      grupo.current.position.y =
+        p < ENCOSTA
+          ? ALTURA_DA_QUEDA * (1 - (p / ENCOSTA) ** 2)
+          : 0.06 * Math.sin(((p - ENCOSTA) / (1 - ENCOSTA)) * Math.PI)
+      grupo.current.rotation.z = 0.3 * (1 - Math.min(1, p / ENCOSTA))
+      if (p > ACOMODA) arrumada?.aplicar(MathUtils.smoothstep(p, ACOMODA, ENCOSTA - 0.16))
+    },
+    [arrumada, espera],
+  )
+  useAnimacao(espera + DURACAO + SOBRA, descer)
 
   return (
     <group ref={grupo}>
-      <mesh geometry={topo} material={matTopo} castShadow receiveShadow />
+      <mesh geometry={topo} material={matTopo} position-y={topoDaTampa - TOPO} castShadow receiveShadow />
       <mesh geometry={aba} material={matAba} castShadow />
     </group>
   )

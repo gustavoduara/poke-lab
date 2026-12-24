@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { NeutralToneMapping } from 'three'
+import { useRef, useState } from 'react'
+import { NeutralToneMapping, type Group } from 'three'
 import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import Luzes from './Luzes'
@@ -54,11 +54,15 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
   const [mexeu, setMexeu] = useState(false)
   const [arrastando, setArrastando] = useState(false)
   const [estadoAnterior, setEstadoAnterior] = useState(separado)
+  const [juntando, setJuntando] = useState(false)
+  const comida = useRef<Group>(null)
 
   // Ao separar ou juntar, o bowl volta a girar sozinho depois de montado.
   if (estadoAnterior !== separado) {
     setEstadoAnterior(separado)
     setMexeu(false)
+    // Pedido feito com tudo separado: a tampa espera os ingredientes voltarem.
+    setJuntando(fechado && !separado)
   }
 
   const base = idsDaCamada(pedido, 'base')[0] as TipoBase | undefined
@@ -149,34 +153,38 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
           )}
         </Camada3D>
 
-        {base && (
-          <Camada3D key={base} centro={[0, -0.1, 0]} destino={destino(base, 0.58)}>
-            <Base3D tipo={base} />
-          </Camada3D>
-        )}
+        <group ref={comida}>
+          {base && (
+            <Camada3D key={base} centro={[0, -0.1, 0]} destino={destino(base, 0.58)}>
+              <Base3D tipo={base} />
+            </Camada3D>
+          )}
 
-        {porcoes.map(({ id, setor, receita, pecas }) => (
-          <Camada3D key={id} centro={centroDoSetor(setor, !!base)} destino={destino(id, 1.15)}>
-            <Porcao3D receita={receita} pecas={pecas} />
-          </Camada3D>
-        ))}
+          {porcoes.map(({ id, setor, receita, pecas }) => (
+            <Camada3D key={id} centro={centroDoSetor(setor, !!base)} destino={destino(id, 1.15)}>
+              <Porcao3D receita={receita} pecas={pecas} />
+            </Camada3D>
+          ))}
 
-        {molho && (
-          <Camada3D key={molho} centro={[0, topo, 0]} destino={destino(molho, 0.7)}>
-            <Molho3D molho={dadosDoMolho!} relevo={relevo} />
-          </Camada3D>
-        )}
+          {molho && (
+            <Camada3D key={molho} centro={[0, topo, 0]} destino={destino(molho, 0.7)}>
+              <Molho3D molho={dadosDoMolho!} relevo={relevo} encerrado={fechado} />
+            </Camada3D>
+          )}
 
-        {crocantes.map((id, i) => (
-          <Camada3D key={id} centro={[0, topo, 0]} destino={destino(id, 0.72)}>
-            <Crocante3D tipo={id as TipoCrocante} ordem={i} relevo={relevo} />
-          </Camada3D>
-        ))}
+          {crocantes.map((id, i) => (
+            <Camada3D key={id} centro={[0, topo, 0]} destino={destino(id, 0.72)}>
+              <Crocante3D tipo={id as TipoCrocante} ordem={i} relevo={relevo} />
+            </Camada3D>
+          ))}
+        </group>
       </group>
 
       {/* pedido feito: a tampa fecha o pote de plástico; na caixa, a tampa de papel vem com o hashi */}
       {fechado && !separado && TIPO_DE_RECIPIENTE === 'plastico' && <Tampa3D />}
-      {fechado && !separado && TIPO_DE_RECIPIENTE === 'caixa' && <TampaDePapel />}
+      {fechado && !separado && TIPO_DE_RECIPIENTE === 'caixa' && (
+        <TampaDePapel comida={comida} espera={juntando ? 0.6 : 0} />
+      )}
       {fechado && !separado && TIPO_DE_RECIPIENTE !== 'plastico' && <Hashi3D />}
 
       {recipiente.mesa && <Mesa3D y={recipiente.chao} visivel={!separado} />}

@@ -22,13 +22,19 @@ const DESPEJO = 2.4
 const SAIDA = 0.6
 const TOTAL = ENTRADA + DESPEJO + SAIDA
 
+const FIO = { fio: true } // a tampa reconhece o molho por esta marca
+
 const ALTURA_BICO = 0.36
 const INCLINACAO = -0.62 // radianos: o corpo da bisnaga pende para o lado
 
-type Props = { molho: Ingrediente; relevo: Relevo }
+type Props = {
+  molho: Ingrediente
+  relevo: Relevo
+  encerrado?: boolean // a tampa vai fechar: o molho termina na hora
+}
 
 // Um fio de molho em vaivém, que escorre por cima dos ingredientes.
-export default function Molho3D({ molho, relevo }: Props) {
+export default function Molho3D({ molho, relevo, encerrado = false }: Props) {
   const consistencia = molho.consistencia ?? 'fino'
   const { espessura, aspereza, opacidade } = consistencias[consistencia]
   const cor = molho.cor
@@ -66,7 +72,8 @@ export default function Molho3D({ molho, relevo }: Props) {
   useEffect(() => () => geometria.dispose(), [geometria])
 
   const despejar = useCallback(
-    (tempo: number) => {
+    (decorrido: number) => {
+      const tempo = encerrado ? TOTAL : decorrido
       const progresso = MathUtils.clamp((tempo - ENTRADA) / DESPEJO, 0, 1)
       // Cada trecho do fio tem LADOS x 6 índices.
       geometria.setDrawRange(0, Math.floor(SEGMENTOS * progresso) * LADOS * 6)
@@ -94,13 +101,13 @@ export default function Molho3D({ molho, relevo }: Props) {
       fio.position.set(ponta.x, ponta.y + ALTURA_BICO / 2, ponta.z)
       fio.scale.set(espessura * 0.75, ALTURA_BICO, espessura * 0.75)
     },
-    [geometria, caminho, espessura],
+    [geometria, caminho, espessura, encerrado],
   )
   useAnimacao(TOTAL, despejar)
 
   return (
     <>
-      <mesh geometry={geometria} castShadow receiveShadow>
+      <mesh geometry={geometria} userData={FIO} castShadow receiveShadow>
         <meshPhysicalMaterial
           color={cor}
           roughness={aspereza}
