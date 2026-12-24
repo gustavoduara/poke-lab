@@ -1,6 +1,6 @@
 import { categoria, item, pecas, type Produto } from './catalogo'
 
-// Cardápio da Oki Delivery, copiado da página pública de pedidos em 28/11/2026.
+// Cardápio da Oki Delivery, copiado da página pública de pedidos em 24/12/2026.
 // Preços e descrições precisam ser confirmados com a loja antes de publicar.
 export const categorias = [
   categoria(
@@ -36,10 +36,10 @@ export const categorias = [
   ),
   categoria(
     'Oki Sushi', [
-    item('Uramaki Tradicional 8 peças', 24.9, { aPartir: true, pecas: pecas(['uramaki', 8]) }),
+    item('Uramaki Tradicional 8 peças', 26.9, { aPartir: true, pecas: pecas(['uramaki', 8]) }),
     item('Joe 2 peças', 12, { aPartir: true, pecas: pecas(['joe', 2]) }),
     item('Niguiri 2 peças', 8, { aPartir: true, pecas: pecas(['nigiriSalmao', 2]) }),
-    item('Sashimi 5 peças', 28.9, { aPartir: true, pecas: pecas(['sashimi', 5]) }),
+    item('Sashimi 5 peças', 32.9, { aPartir: true, pecas: pecas(['sashimi', 5]) }),
     item('Hossomaki 8 peças', 16.9, { aPartir: true, pecas: pecas(['hossomaki', 8]) }),
     item('Temaki', 32.9, { aPartir: true }),
     item('Uramaki Provo', 42.9, { aPartir: true }),

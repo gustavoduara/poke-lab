@@ -27,7 +27,7 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 - [ ] Autorização para usar nome, marca e cardápio
 - [ ] Arquivo oficial da logo (a marca atual é desenhada por código) e fotos próprias
 - [ ] As fotos dos ingredientes, dos Pokes da Casa e dos oniguiris são imagens do 3D, não fotos reais: trocar pelas da loja, se houver
-- [ ] Itens e preços, copiados do cardápio público em 28/11/2026
+- [ ] Itens e preços, copiados do cardápio público em 24/12/2026
 - [ ] Acompanhamentos: a descrição fala em 3 (Tradicional) e 5 (Big), mas o pedido atual aceita até 4 nos dois
 - [ ] Adicionais: conferidos no poke Terra, no Big e no Makai 2.0; confirmar nos demais. O 3D não desenha os adicionais
 - [ ] Quinoa extra e molho Coco fresh extra aparecem sem preço na página e ficaram de fora

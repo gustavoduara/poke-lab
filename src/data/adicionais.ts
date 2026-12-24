@@ -32,7 +32,7 @@ export const gruposDeAdicionais: GrupoDeAdicionais[] = [
     ['Atum ao molho de ostra (50g)', 17], ['Camarão ao bafo (50g)', 17], ['Camarão empanado (50g)', 20],
     ['Salmão cru (50g)', 14], ['Salmão selado (50g)', 14], ['Salmão ao molho de ostra (50g)', 17],
     ['Salmão trufado (50g)', 17], ['Salmão com cream cheese (60g)', 17], ['Frango empanado (80g)', 10],
-    ['Mix de cogumelos (50g)', 12], ['Porco defumado (80g)', 10],
+    ['Mix de cogumelos (50g)', 12], ['Porco defumado (80g)', 14],
   ]),
   grupo('cream-cheese', 'Cream cheese extra', 10, [['Cream cheese (30g)', 5]]),
   grupo('base-extra', 'Base extra', 5, [

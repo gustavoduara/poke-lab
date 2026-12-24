@@ -15,7 +15,7 @@ export const loja = {
     'Terça a domingo, das 18h às 22h30.',
     'No montador de poke, cada ingrediente escolhido aparece no pote em 3D.',
   ],
-  aviso: 'Demonstração: nenhum pedido é enviado nem cobrado. Itens e preços foram copiados do cardápio público em 28/11/2026 e precisam ser confirmados. As ilustrações não são fotos dos pratos.',
+  aviso: 'Demonstração: nenhum pedido é enviado nem cobrado. Itens e preços foram copiados do cardápio público em 24/12/2026 e precisam ser confirmados. As ilustrações não são fotos dos pratos.',
   arteDaCapa: 'pokes' as 'pokes' | 'sushi',
   posicaoDoPoke: 0, // em que lugar do cardápio entra a seção de poke
   // oferecidos na sacola, um por categoria que ainda falta no pedido
