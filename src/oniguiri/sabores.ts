@@ -16,7 +16,6 @@ export const sabores = {
   salmaoDaCasa: { carne: 'salmao', recheio: '#f0a177', molho: '#fbf3df', verde: true },
   salmaoCream: { carne: 'salmao', recheio: '#f58a58', molho: '#fbf3df', verde: false },
   salmaoTrufado: { carne: 'salmao', recheio: '#f28a55', molho: '#4a3a22', verde: false },
-  pupu: { carne: 'porco', recheio: '#8a4b28', molho: '#7a2418', verde: true },
 } satisfies Record<string, Sabor>
 
 export type IdDoSabor = keyof typeof sabores

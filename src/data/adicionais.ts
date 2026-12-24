@@ -36,7 +36,7 @@ export const gruposDeAdicionais: GrupoDeAdicionais[] = [
   ]),
   grupo('cream-cheese', 'Cream cheese extra', 10, [['Cream cheese (30g)', 5]]),
   grupo('base-extra', 'Base extra', 5, [
-    ['Gohan', 5], ['Mix de salada', 5], ['Mix de folhas', 5], ['Alface', 5],
+    ['Gohan', 5], ['Mix de salada', 5], ['Mix de folhas', 5], ['Alface', 5], ['Quinoa', 8],
   ]),
   grupo('molho-extra', 'Molho extra', 5, [
     ['Molho Kauai', 5], ['Molho Maui', 5], ['Molho Malokini', 5], ['Molho tarê', 5], ['Molho Hilo', 5],

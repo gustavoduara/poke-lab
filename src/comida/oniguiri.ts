@@ -1,5 +1,5 @@
 import { Color, Matrix4, Object3D, Vector2, Vector3, type BufferGeometry } from 'three'
-import { assentar, barra, bloco, bola, cobrirCom, curva, entre, espalhar, fio, grade, graozinho, juntar, mover, paraFora, pintar, texturizar, tingir, type Trio } from './malha'
+import { assentar, bloco, bola, cobrirCom, curva, entre, espalhar, fio, grade, graozinho, juntar, mover, paraFora, pintar, texturizar, tingir, type Trio } from './malha'
 import { criarSorteio, degrau, limitar, ruido3 } from './ruido'
 import type { NomeDaSuperficie } from './superficies'
 
@@ -73,7 +73,7 @@ export const folhaDeAlga = (largura: number, altura: number) =>
     { uv: (u, v) => [v * 0.9, u * 0.8] },
   )
 
-export type Carne = 'salmao' | 'atum' | 'camarao' | 'porco'
+export type Carne = 'salmao' | 'atum' | 'camarao'
 type Partes = { superficie: NomeDaSuperficie; forma: BufferGeometry }[]
 
 // Camarãozinho enrolado, com os gomos marcados.
@@ -96,18 +96,13 @@ function camarao(semente: number) {
 export function recheioDoOniguiri(carne: Carne, molho: string, verde: boolean, leve: boolean): Partes {
   const sortear = criarSorteio(carne.length * 77 + 5)
   const alto = (r: number) => 0.13 * (1 - (r / 0.27) ** 2)
-  const quantos = carne === 'camarao' ? 7 : carne === 'porco' ? 7 : 14
+  const quantos = carne === 'camarao' ? 7 : 14
   const pedacos = Array.from({ length: quantos }, (_, i) => {
     const a = i * 2.4 + 0.5
     const r = Math.sqrt((i + 0.35) / quantos) * 0.22
     let forma: BufferGeometry
     if (carne === 'camarao') forma = camarao(i)
-    else if (carne === 'porco') {
-      forma = barra([0.21, 0.055, 0.12], { semente: i, fileiras: 6 })
-      const pos = forma.getAttribute('position')
-      const uv = forma.getAttribute('uv')
-      for (let k = 0; k < pos.count; k++) uv.setXY(k, pos.getX(k) * 1.6, pos.getZ(k) * 2.6 + pos.getY(k))
-    } else {
+    else {
       const corte: Trio = [0.13 + sortear() * 0.03, 0.09, 0.11]
       forma = texturizar(bloco(corte, { semente: i * 3 + 1, canto: 0.18, torto: 0.24, ondas: 0.08 }), 1.9)
     }

@@ -6,13 +6,12 @@ export const categorias = [
   categoria(
     'Oniguiri', [
     item('Oniguiri Camarão Chipotle', 26.9, { descricao: 'Camarão em molho chipotle, defumado e levemente picante.', oniguiri: 'camaraoChipotle' }),
-    item('Oniguiri Atum Spicy', 24.9, { oniguiri: 'atumSpicy' }),
+    item('Oniguiri Atum Spicy', 24.9, { descricao: 'Atum com molho de pimenta sriracha, picante e levemente adocicado.', oniguiri: 'atumSpicy' }),
     item('Oniguiri Atum Chipotle', 24.9, { descricao: 'Atum com chipotle, cebolinha e gergelim.', oniguiri: 'atumChipotle' }),
     item('Oniguiri Atum Trufado', 24.9, { descricao: 'Atum com azeite trufado, sal rosa e raspas de limão-siciliano.', oniguiri: 'atumTrufado' }),
     item('Oniguiri Salmão da Casa', 20.9, { descricao: 'Salmão cozido com cream cheese, cebolinha e gergelim.', oniguiri: 'salmaoDaCasa' }),
     item('Oniguiri Salmão com cream cheese', 22.9, { oniguiri: 'salmaoCream' }),
     item('Oniguiri Salmão Trufado', 24.9, { descricao: 'Salmão com azeite trufado, sal rosa e raspas de limão-siciliano.', oniguiri: 'salmaoTrufado' }),
-    item('Oniguiri Pupu (porco)', 20.9, { descricao: 'Carne suína com molho Bilabong, cebolinha e gergelim.', oniguiri: 'pupu' }),
     ], 'Bolinho japonês de arroz em formato de triângulo. A embalagem mantém a alga separada para ela chegar crocante.',
   ),
   categoria(
@@ -51,6 +50,11 @@ export const categorias = [
     item('Tartar de salmão', 52.9, { aPartir: true }),
     item('Combinado Individual 14 peças', 64.9, { aPartir: true }),
     item('Combinado 19 peças', 76.9, { aPartir: true }),
+    item('Combinado Hot 24 peças', 79.9, { descricao: '10 uramakis hot Filadélfia, 10 uramakis Filadélfia especiais maçaricados, 2 niguiris de salmão maçaricado e 2 joes (salmão empanado e salmão).' }),
+    item('Combinado 25 peças', 87.9, { descricao: '4 uramakis Filadélfia, 4 uramakis skin, 2 niguiris de salmão, 2 niguiris skin, 2 joes skin, 2 joes de salmão, 4 hossomakis de pepino e 4 hossomakis de salmão.' }),
+    item('Combinado 34 peças', 129.9, { descricao: '8 uramakis Filadélfia, 10 uramakis Filadélfia especiais, 2 niguiris de salmão, 2 niguiris de salmão maçaricado, 2 niguiris de salmão empanado com salmão cru, 2 joes de salmão, 4 hots Filadélfia e 4 sashimis de salmão.' }),
+    item('Combinado 42 peças', 179.9, { descricao: '15 sashimis de salmão, 5 sashimis de salmão maçaricado, 16 hossomakis de salmão e 6 niguiris de salmão.' }),
+    item('Combinado 48 peças', 184.9, { descricao: '8 uramakis Filadélfia, 10 uramakis Filadélfia especiais, 10 uramakis especiais de salmão empanado, 2 niguiris de salmão, 2 niguiris de salmão maçaricado, 2 joes de salmão empanado, 2 joes de salmão e 4 sashimis de salmão.' }),
     ],
   ),
   categoria(
@@ -65,6 +69,7 @@ export const categorias = [
   ),
   categoria(
     'Sobremesa', [
+    item('Rolinho primavera banana com chocolate', 18.9, { descricao: '2 unidades.' }),
     item('Tortinha Chocolatuda', 24.9),
     ],
   ),
@@ -86,6 +91,10 @@ export const categorias = [
     item('Coca-Cola 600ml', 12.9),
     item('Coca-Cola Zero 600ml', 12.9),
     item('Guaraná Antarctica 1,5l', 16.9),
+    item('Guaraná Antarctica Zero 1,5l', 16.9),
+    item('Coca-Cola 1,5l', 18.9),
+    item('Coca-Cola Zero 1,5l', 18.9),
+    item('Heineken long neck 250ml', 12.9, { descricao: 'Venda proibida para menores de 18 anos.' }),
     ],
   ),
 ]

@@ -1895,15 +1895,12 @@ input[type='radio'] {
   background: var(--painel);
 }
 
+/* O texto aparece inteiro: estes itens não têm outra tela com os detalhes. */
 .item p {
-  display: -webkit-box;
-  overflow: hidden;
   margin: 4px 0 8px;
   color: var(--suave);
   font-size: 0.85rem;
   line-height: 1.45;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
 .item strong {

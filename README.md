@@ -30,9 +30,11 @@ Versão do [Poke Lab](https://github.com/gustavoduara/poke-lab) adaptada para a 
 - [ ] Itens e preços, copiados do cardápio público em 24/12/2026
 - [ ] Acompanhamentos: a descrição fala em 3 (Tradicional) e 5 (Big), mas o pedido atual aceita até 4 nos dois
 - [ ] Adicionais: conferidos no poke Terra, no Big e no Makai 2.0; confirmar nos demais. O 3D não desenha os adicionais
-- [ ] Quinoa extra e molho Coco fresh extra aparecem sem preço na página e ficaram de fora
+- [ ] Molho Coco fresh extra aparece sem preço na página e ficou de fora
+- [ ] Combinados de 25 e de 48 peças: a composição escrita na página soma 24 e 40 peças
+- [ ] Oniguiri Pupu (porco) saiu da página de pedidos e foi retirado daqui; confirmar se volta
 - [ ] Como a embalagem do oniguiri abre de verdade; a animação é uma ilustração
-- [ ] Descrição dos oniguiris Atum Spicy e Salmão com cream cheese
+- [ ] Descrição do oniguiri Salmão com cream cheese
 - [ ] Folgas e feriados, que o aviso de horário ainda não considera
 - [ ] Molho Bilabong: aparece nos pokes Pupu, mas não na lista do montador atual
 - [ ] Opção sem base, sachês extras de shoyu e tarê, adicional de wasabi e gengibre e campo de observações ainda não estão no montador
