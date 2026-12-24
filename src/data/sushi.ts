@@ -53,9 +53,9 @@ export const composicao = (produto: Produto) =>
 // "frente" é o deslocamento até a carne, "altura" a do bico e "alcance" o vai e vem.
 export const focoDoFogo: Partial<Record<TipoPeca, { frente: number; altura: number; alcance: number }>> = {
   nigiriMacaricado: { frente: 0, altura: 0.87, alcance: 0.34 },
-  sashimiFlambado: { frente: 0, altura: 0.72, alcance: 0.24 },
+  sashimiFlambado: { frente: 0, altura: 0.74, alcance: 0.24 },
   joeFlambado: { frente: 0, altura: 0.98, alcance: 0.15 },
-  uramakiFlambado: { frente: 0, altura: 0.97, alcance: 0.17 },
+  uramakiFlambado: { frente: 0, altura: 1.12, alcance: 0.17 },
   temakiFlambado: { frente: 0.47, altura: 1.5, alcance: 0.16 },
   temakiFlambadoCamarao: { frente: 0.47, altura: 1.5, alcance: 0.16 },
 }

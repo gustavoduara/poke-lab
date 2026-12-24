@@ -35,8 +35,6 @@ export function receitaPronta(original: Receita, modelo: Modelo | undefined): Re
           textura: modelo.textura,
           cores: ['#ffffff', '#fff3ec', '#ffece2'],
           escala: [tamanho, tamanho, tamanho],
-          brilho: 0.42,
-          molhado: true,
         },
       ],
     }

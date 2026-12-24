@@ -4,6 +4,7 @@ import { ContactShadows, OrbitControls } from '@react-three/drei'
 import {
   Group,
   MathUtils,
+  Matrix4,
   MeshStandardMaterial,
   NeutralToneMapping,
   PointLight,
@@ -18,7 +19,8 @@ import { useNivel, useParado } from '../qualidade'
 import { useAnimacao } from '../components/animacao'
 import { focoDoFogo, type SushiProduto } from '../data/sushi'
 import Macarico3D from './Macarico3D'
-import Peca from './Pecas'
+import Peca, { DURACAO_DA_QUEDA as QUEDA, PecasRepetidas, alturaDaPeca } from './Pecas'
+import Acompanhamentos from './Acompanhamentos'
 import Barca3D, { MEDIDAS_DA_BARCA, PISO } from './Barca3D'
 import Mesa3D from '../components/Mesa3D'
 import { organizar, organizarNaBarca, type PecaNaTabua } from './organizar'
@@ -28,7 +30,6 @@ const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matche
 const ENTRE_PECAS = 0.13
 const ENTRE_PECAS_NA_BARCA = 0.05 // são 48 peças: caem mais depressa
 const GIRO_DA_BARCA = -0.42 // a barca fica na diagonal, como nas fotos de cardápio
-const QUEDA = 0.55
 const TOSTAR = 1.05 // segundos de chama em cada peça
 const TROCA = 0.4 // segundos para o maçarico ir até a próxima
 
@@ -38,10 +39,9 @@ function PecaQueCai({ ordem, intervalo, children }: { ordem: number; intervalo: 
   const cair = useCallback(
     (tempo: number) => {
       if (!grupo.current) return
-      const p = MathUtils.clamp((tempo - ordem * intervalo) / QUEDA, 0, 1)
-      grupo.current.visible = p > 0
-      grupo.current.position.y =
-        p < 0.78 ? 2.4 * (1 - (p / 0.78) ** 2) : 0.06 * Math.sin(((p - 0.78) / 0.22) * Math.PI)
+      const altura = alturaDaPeca(tempo, ordem, intervalo)
+      grupo.current.visible = altura !== null
+      grupo.current.position.y = altura ?? 0
     },
     [ordem, intervalo],
   )
@@ -136,26 +136,10 @@ function Tabua({ largura, profundidade }: { largura: number; profundidade: numbe
       <mesh geometry={forma} position-y={-0.07} receiveShadow castShadow>
         <meshStandardMaterial color="#232a2e" roughness={0.78} />
       </mesh>
-      {/* wasabi e gengibre no canto da tábua */}
-      <group position={[largura / 2 - 0.3, 0.02, profundidade / 2 - 0.3]}>
-        <mesh scale={[1, 0.75, 1]} position-y={0.08} castShadow>
-          <icosahedronGeometry args={[0.15, 2]} />
-          <meshStandardMaterial color="#8db93f" roughness={0.8} flatShading />
-        </mesh>
-      </group>
-      <group position={[largura / 2 - 0.32, 0.03, -profundidade / 2 + 0.34]}>
-        {Array.from({ length: 6 }, (_, i) => (
-          <mesh
-            key={i}
-            position={[Math.sin(i * 2.2) * 0.08, i * 0.022, Math.cos(i * 1.7) * 0.08]}
-            rotation={[-Math.PI / 2 + Math.sin(i) * 0.25, 0, i * 1.3]}
-            castShadow
-          >
-            <circleGeometry args={[0.14, 20, 0, Math.PI * 1.6]} />
-            <meshStandardMaterial color={i % 2 ? '#f4b3a8' : '#f8c9bb'} roughness={0.45} side={2} />
-          </mesh>
-        ))}
-      </group>
+      <Acompanhamentos
+        wasabi={[largura / 2 - 0.3, 0, profundidade / 2 - 0.3]}
+        gengibre={[largura / 2 - 0.32, 0, -profundidade / 2 + 0.34]}
+      />
     </>
   )
 }
@@ -202,6 +186,19 @@ export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
   }, [sushi, barca])
   const intervalo = barca ? ENTRE_PECAS_NA_BARCA : ENTRE_PECAS
   const alvos = useMemo(() => pecas.filter((peca) => focoDoFogo[peca.tipo]), [pecas])
+  // as que não vão ao maçarico são desenhadas em grupo
+  const repetidas = useMemo(
+    () =>
+      pecas
+        .map(({ tipo, semente, posicao: [x, z], giro }, ordem) => ({
+          tipo,
+          semente,
+          ordem,
+          matriz: new Matrix4().makeRotationY(giro).setPosition(x, barca ? PISO : 0, z),
+        }))
+        .filter(({ tipo }) => !focoDoFogo[tipo]),
+    [pecas, barca],
+  )
   const marcas = useRef<(MeshStandardMaterial | null)[]>([])
   const [tostando, setTostando] = useState(alvos.length > 0 && !semAnimacao)
   const [mexeu, setMexeu] = useState(false)
@@ -237,19 +234,16 @@ export default function CenaSushi3D({ sushi, aoMacaricar }: Props) {
 
       <group rotation-y={barca ? GIRO_DA_BARCA : 0}>
         {barca && <Barca3D />}
-        {pecas.map((peca, ordem) => (
+        <PecasRepetidas pecas={repetidas} intervalo={intervalo} />
+        {alvos.map((peca, i) => (
           <group key={peca.chave} position={[peca.posicao[0], barca ? PISO : 0, peca.posicao[1]]} rotation-y={peca.giro}>
-            <PecaQueCai ordem={ordem} intervalo={intervalo}>
+            <PecaQueCai ordem={pecas.indexOf(peca)} intervalo={intervalo}>
               <Peca
                 tipo={peca.tipo}
                 semente={peca.semente}
-                tostado={
-                  focoDoFogo[peca.tipo]
-                    ? (material: MeshStandardMaterial | null) => {
-                        marcas.current[alvos.indexOf(peca)] = material
-                      }
-                    : undefined
-                }
+                tostado={(material: MeshStandardMaterial | null) => {
+                  marcas.current[i] = material
+                }}
               />
             </PecaQueCai>
           </group>

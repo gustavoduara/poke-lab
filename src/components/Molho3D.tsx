@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { CatmullRomCurve3, Group, MathUtils, Mesh, TubeGeometry, Vector3 } from 'three'
+import { CatmullRomCurve3, Group, MathUtils, Mesh } from 'three'
+import { caminhoDoMolho, fioDeMolho } from '../comida/base'
 import Bisnaga3D, { type EstiloBisnaga } from './Bisnaga3D'
 import { useAnimacao } from './animacao'
 import { meiaLarguraNaFaixa } from './terreno'
@@ -7,15 +8,12 @@ import type { Relevo } from './relevo'
 import type { Ingrediente } from '../data/tipos'
 
 const consistencias = {
-  fino: { espessura: 0.026, aspereza: 0.12, opacidade: 0.92 },
-  grosso: { espessura: 0.034, aspereza: 0.15, opacidade: 1 },
-  cremoso: { espessura: 0.04, aspereza: 0.35, opacidade: 1 },
+  fino: { espessura: 0.024, aspereza: 0.12, opacidade: 0.92 },
+  grosso: { espessura: 0.031, aspereza: 0.15, opacidade: 1 },
+  cremoso: { espessura: 0.036, aspereza: 0.35, opacidade: 1 },
 }
 
-// O fio assenta e fica mais largo do que alto, como molho de verdade.
-const ACHATADO = 0.55
-
-const SEGMENTOS = 900
+const SEGMENTOS = 520
 const LADOS = 8
 
 // Tempos em segundos: a bisnaga chega, despeja e vai embora.
@@ -29,7 +27,7 @@ const INCLINACAO = -0.62 // radianos: o corpo da bisnaga pende para o lado
 
 type Props = { molho: Ingrediente; relevo: Relevo }
 
-// Um fio de molho em zigue-zague, que escorre por cima dos ingredientes.
+// Um fio de molho em vaivém, que escorre por cima dos ingredientes.
 export default function Molho3D({ molho, relevo }: Props) {
   const consistencia = molho.consistencia ?? 'fino'
   const { espessura, aspereza, opacidade } = consistencias[consistencia]
@@ -47,29 +45,20 @@ export default function Molho3D({ molho, relevo }: Props) {
   const bisnaga = useRef<Group>(null)
   const filete = useRef<Mesh>(null)
 
-  // O caminho fica com a altura dividida por ACHATADO; a malha inteira é
-  // achatada na hora de desenhar, e o fio volta a encostar nos ingredientes.
-  const caminho = useMemo(() => {
-    const voltas = 6
-    const passos = 44
-    const pontos: Vector3[] = []
-    for (let linha = 0; linha <= voltas; linha++) {
-      const z = -1.05 + (2.1 * linha) / voltas
-      const meiaLargura = meiaLarguraNaFaixa(z, 1.28)
-      for (let p = 0; p <= passos; p++) {
-        // Cada linha vai no sentido contrário da anterior.
-        const avanco = p / passos
-        const x = (linha % 2 ? 1 - 2 * avanco : 2 * avanco - 1) * meiaLargura
-        const desvio = z + (2.1 / voltas) * avanco * 0.8
-        const altura = relevo.manto(x, desvio) + espessura * ACHATADO * 0.75
-        pontos.push(new Vector3(x, altura / ACHATADO, desvio))
-      }
-    }
-    return new CatmullRomCurve3(pontos)
-  }, [relevo, espessura])
+  const caminho = useMemo(
+    () =>
+      new CatmullRomCurve3(
+        caminhoDoMolho(
+          (z) => meiaLarguraNaFaixa(z, 1.28),
+          (x, z) => relevo.topo(x, z) - 0.012,
+          260,
+        ),
+      ),
+    [relevo],
+  )
 
   const geometria = useMemo(
-    () => new TubeGeometry(caminho, SEGMENTOS, espessura, LADOS, false),
+    () => fioDeMolho(caminho.getSpacedPoints(SEGMENTOS), espessura, LADOS),
     [caminho, espessura],
   )
 
@@ -79,7 +68,7 @@ export default function Molho3D({ molho, relevo }: Props) {
   const despejar = useCallback(
     (tempo: number) => {
       const progresso = MathUtils.clamp((tempo - ENTRADA) / DESPEJO, 0, 1)
-      // Cada trecho do tubo tem LADOS x 6 índices.
+      // Cada trecho do fio tem LADOS x 6 índices.
       geometria.setDrawRange(0, Math.floor(SEGMENTOS * progresso) * LADOS * 6)
 
       const grupo = bisnaga.current
@@ -91,7 +80,6 @@ export default function Molho3D({ molho, relevo }: Props) {
       if (!grupo.visible) return
 
       const ponta = caminho.getPointAt(progresso)
-      ponta.y *= ACHATADO
       const chegada = MathUtils.smootherstep(tempo / ENTRADA, 0, 1)
       const partida = MathUtils.smootherstep((tempo - ENTRADA - DESPEJO) / SAIDA, 0, 1)
       // Chega vindo do alto e de lado; no fim, sobe e diminui até sumir.
@@ -112,10 +100,12 @@ export default function Molho3D({ molho, relevo }: Props) {
 
   return (
     <>
-      <mesh geometry={geometria} scale-y={ACHATADO} castShadow receiveShadow>
-        <meshStandardMaterial
+      <mesh geometry={geometria} castShadow receiveShadow>
+        <meshPhysicalMaterial
           color={cor}
           roughness={aspereza}
+          clearcoat={0.8}
+          clearcoatRoughness={0.12}
           transparent={opacidade < 1}
           opacity={opacidade}
         />

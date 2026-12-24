@@ -1,5 +1,5 @@
 import { BufferGeometry, Matrix4, Quaternion, Vector3 } from 'three'
-import type { Receita } from './receitas'
+import { pecasDaCamada, type Receita } from './receitas'
 import { apoio, raioNoRecipiente } from './terreno'
 
 // O relevo do topo do poke: uma grade com a altura mais alta de cada ponto,
@@ -61,12 +61,12 @@ export function relevoDaPorcao(receita: Receita, pecas: Matrix4[]) {
   const matriz = new Matrix4()
   for (const camada of receita.camadas) {
     const local = new Matrix4().compose(
-      new Vector3(...(camada.posicao ?? [0, 0, 0])),
+      new Vector3(),
       new Quaternion(),
       new Vector3(...camada.escala),
     )
     const pontos = pontosDaForma(camada.forma)
-    for (const peca of pecas) {
+    for (const peca of pecasDaCamada(camada, pecas)) {
       const e = matriz.multiplyMatrices(peca, local).elements
       for (let p = 0; p < pontos.length; p += 3) {
         const x = pontos[p]

@@ -13,6 +13,7 @@ import {
 } from 'three'
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { criarSorteio } from '../components/terreno'
+import Acompanhamentos from './Acompanhamentos'
 
 // Medidas da barca, em metades: comprimento e largura por fora e por dentro.
 const FORA = { comprimento: 5.75, largura: 2.6 }
@@ -158,24 +159,8 @@ export default function Barca3D() {
       </mesh>
       <Nabo posicao={[4.15, PISO + 0.02, -0.1]} />
 
-      {/* popa: wasabi e gengibre */}
-      <mesh position={[-4.2, PISO + 0.12, 0.6]} scale={[1.1, 0.7, 1]} castShadow>
-        <icosahedronGeometry args={[0.24, 2]} />
-        <meshStandardMaterial color="#8db93f" roughness={0.8} flatShading />
-      </mesh>
-      <group position={[-4.25, PISO + 0.02, -0.45]} scale={1.3}>
-        {Array.from({ length: 7 }, (_, i) => (
-          <mesh
-            key={i}
-            position={[Math.sin(i * 2.2) * 0.1, i * 0.022, Math.cos(i * 1.7) * 0.1]}
-            rotation={[-Math.PI / 2 + Math.sin(i) * 0.25, 0, i * 1.3]}
-            castShadow
-          >
-            <circleGeometry args={[0.17, 20, 0, Math.PI * 1.6]} />
-            <meshStandardMaterial color={i % 2 ? '#f4b3a8' : '#f8c9bb'} roughness={0.45} side={2} />
-          </mesh>
-        ))}
-      </group>
+      {/* popa */}
+      <Acompanhamentos wasabi={[-4.2, PISO, 0.6]} gengibre={[-4.25, PISO, -0.45]} escala={1.4} />
 
       {/* shoyu na mesa, perto do lado da frente */}
       <group position={[1.6, -0.05, 3.4]}>
