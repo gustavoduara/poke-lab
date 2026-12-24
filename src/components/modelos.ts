@@ -41,23 +41,26 @@ function baixar(url: string) {
   return pedido
 }
 
-export function useModelo(url: string | undefined): Modelo | null {
+// Os modelos de uma lista de endereços; avisa quando cada um termina de chegar.
+export function useModelos(urls: string[]): ReadonlyMap<string, Modelo> {
   const [, avisar] = useState(0)
-  const pronto = url ? prontos.get(url) : undefined
+  const chave = urls.join('|')
 
   // O pedido começa já na montagem, para a foto saber que precisa esperar.
-  if (url && !pronto) baixar(url)
+  for (const url of urls) if (!prontos.has(url)) baixar(url)
 
   useEffect(() => {
-    if (!url || prontos.has(url)) return
     let vivo = true
-    baixar(url).then((modelo) => {
-      if (vivo && modelo) avisar((vez) => vez + 1)
-    })
+    for (const url of chave ? chave.split('|') : []) {
+      if (prontos.has(url)) continue
+      baixar(url).then((modelo) => {
+        if (vivo && modelo) avisar((vez) => vez + 1)
+      })
+    }
     return () => {
       vivo = false
     }
-  }, [url])
+  }, [chave])
 
-  return pronto ?? null
+  return prontos
 }

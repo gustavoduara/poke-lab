@@ -1,16 +1,17 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, DoubleSide, InstancedMesh, Mesh, Object3D, Vector2, Vector3 } from 'three'
+import { pecasDaBase } from '../comida/base'
+import { materialDe } from '../comida/superficies'
 import { useAnimacao, useQueda } from './animacao'
-import { folha, grao, graoLeve, texturaFolha } from './bases'
+import { estilos, mix, salada } from './estilosBase'
 import { useNivel } from '../qualidade'
-import { RAIO_BASE, alturaBase, criarSorteio } from './terreno'
+import { RAIO_BASE, alturaBase, criarSorteio, normalDaParede, pontoNoRecipiente } from './terreno'
+import { recipiente } from './recipiente'
 
-export type TipoBase = 'gohan' | 'integral' | 'folhas'
+export type TipoBase = keyof typeof estilos
 
-// Lateral da base, rente à parte de dentro do pote [raio, altura].
-const lateral: [number, number][] = [
-  [1.04, -0.5], [1.26, -0.36], [1.45, -0.11], [1.54, 0.08], [1.5, 0.15],
-]
+// Lateral da base, rente à parte de dentro do recipiente [raio, altura].
+const lateral = recipiente.lateral
 
 const perfilMonte = [
   ...[[0, -0.48], [0.5, -0.48], [0.64, -0.54], [0.9, -0.545]].map(
@@ -35,61 +36,71 @@ function pontoLateral(avanco: number) {
   return { raio: r0 + (r1 - r0) * parte, altura: y0 + (y1 - y0) * parte, normal }
 }
 
-const estilos = {
-  gohan: { fundo: '#e6dfcc', cores: ['#fffdf4', '#f4efe2', '#ebe4d0'] },
-  integral: { fundo: '#a98658', cores: ['#d8b988', '#c9a876', '#b08a57'] },
-  folhas: {
-    fundo: '#3c6a2a',
-    // Verdes de vários tons e algumas folhas roxas, como em um mix de verdade.
-    cores: ['#8fd13f', '#3f8a2c', '#6fb52f', '#5a2a45', '#b5e35a', '#2f6e28', '#7a3a55'],
-  },
+type Parte = { folhas: boolean; quinoa?: boolean; cores: string[]; inicio: number; arco: number }
+
+const PRA_CIMA = new Vector3(0, 1, 0)
+const AO_LONGO = new Vector3(1, 0, 0)
+
+// Folhas em pé junto à parede, passando da borda, como no poke servido.
+function folhaEmPe(sortear: () => number, inicio: number, arco: number, cor: string, reforco: number) {
+  const angulo = inicio + sortear() * arco
+  const [nx, nz] = normalDaParede(angulo)
+  const [x, z] = pontoNoRecipiente(1.36 + sortear() * 0.08, angulo)
+  const direcao = PRA_CIMA.clone().multiplyScalar(0.94).add(new Vector3(nx, 0, nz).multiplyScalar(0.34)).normalize()
+  // atrás elas sobem; na frente ficam baixas, para não esconder o poke
+  const atras = 0.5 - Math.sin(angulo) * 0.5
+  const tamanho = (0.44 + atras * 0.22 + sortear() * 0.2) * reforco
+  const objeto = new Object3D()
+  objeto.quaternion.setFromUnitVectors(AO_LONGO, direcao)
+  objeto.rotateX(sortear() * Math.PI * 2)
+  objeto.position.set(x, 0.12 + sortear() * 0.06, z).addScaledVector(direcao, tamanho * 0.45)
+  objeto.scale.setScalar(tamanho)
+  objeto.updateMatrix()
+  return { matriz: objeto.matrix.clone(), cor: new Color(cor) }
 }
 
-export default function Base3D({ tipo }: { tipo: TipoBase }) {
+function Itens({ folhas: ehFolha, quinoa = false, cores, inicio, arco }: Parte) {
   const ref = useRef<InstancedMesh>(null)
-  const ehFolha = tipo === 'folhas'
   const leve = useNivel() === 'leve'
+  const fracao = arco / (Math.PI * 2)
   // No modo leve há bem menos itens; eles ficam maiores para cobrir o mesmo espaço.
-  const noTopo = ehFolha ? (leve ? 85 : 120) : leve ? 850 : 2000
-  const naLateral = ehFolha ? (leve ? 140 : 300) : leve ? 550 : 1700
+  const noTopo = Math.round((ehFolha ? (leve ? 85 : 120) : leve ? 850 : 2000) * fracao)
+  const naLateral = Math.round((ehFolha ? (leve ? 140 : 300) : leve ? 550 : 1700) * fracao)
   const reforco = leve ? (ehFolha ? 1.15 : 1.4) : 1
   const quantidade = noTopo + naLateral
-  const { fundo, cores } = estilos[tipo]
+  const { grao, quinoa: graoDeQuinoa, folha } = pecasDaBase(leve)
 
   // Calcula posição, giro, tamanho e cor de cada grão ou folha.
   const itens = useMemo(() => {
     const sortear = criarSorteio(42)
     return Array.from({ length: quantidade }, (_, i) => {
+      if (i >= noTopo && ehFolha && i % 4 === 0) return folhaEmPe(sortear, inicio, arco, cores[(i >> 2) % cores.length], reforco)
       if (i >= noTopo) {
         const { raio, altura, normal } = pontoLateral(sortear())
-        const angulo = sortear() * Math.PI * 2
-        const fora = new Vector3(
-          Math.cos(angulo) * normal.x,
-          normal.y,
-          Math.sin(angulo) * normal.x,
-        )
+        const angulo = inicio + sortear() * arco
+        const [nx, nz] = normalDaParede(angulo)
+        const fora = new Vector3(nx * normal.x, normal.y, nz * normal.x)
         const objeto = new Object3D()
-        // As folhas ficam um pouco mais para dentro para não atravessar o pote.
-        const recuo = ehFolha ? -0.07 : 0
-        objeto.position
-          .set(Math.cos(angulo) * raio, altura, Math.sin(angulo) * raio)
-          .addScaledVector(fora, recuo)
+        // As folhas ficam um pouco para dentro, para não atravessar o pote.
+        const recuo = ehFolha ? -0.055 : 0
+        const [px, pz] = pontoNoRecipiente(raio, angulo)
+        objeto.position.set(px, altura, pz).addScaledVector(fora, recuo)
         // Deita o item na parede e depois gira em um ângulo qualquer.
-        objeto.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), fora)
+        // A folha fica com as costas para fora: a curva dela acompanha a da parede.
+        objeto.quaternion.setFromUnitVectors(PRA_CIMA, ehFolha ? fora.clone().negate() : fora)
         objeto.rotateY(sortear() * Math.PI * 2)
         const tamanho = 0.8 + sortear() * 0.4
-        if (ehFolha) objeto.scale.setScalar(0.34 * tamanho)
-        else objeto.scale.set(0.072 * tamanho, 0.026 * tamanho, 0.031 * tamanho)
+        if (ehFolha) objeto.scale.set(0.4 * tamanho, 0.3 * tamanho, 0.4 * tamanho)
+        else objeto.scale.setScalar(tamanho)
         objeto.scale.multiplyScalar(reforco)
         objeto.updateMatrix()
         return { matriz: objeto.matrix.clone(), cor: new Color(cores[i % cores.length]) }
       }
       // A raiz quadrada espalha os itens por igual no círculo.
       const raio = Math.sqrt(sortear()) * (RAIO_BASE - (ehFolha ? 0.2 : 0.06))
-      const angulo = sortear() * Math.PI * 2
+      const angulo = inicio + sortear() * arco
       const objeto = new Object3D()
-      const x = Math.cos(angulo) * raio
-      const z = Math.sin(angulo) * raio
+      const [x, z] = pontoNoRecipiente(raio, angulo)
       // Pequenos montinhos deixam o arroz soltinho em vez de liso.
       const relevo = ehFolha ? 0 : Math.max(0, Math.sin(x * 7.5) * Math.cos(z * 6.5)) * 0.055
       objeto.position.set(x, alturaBase(raio) + relevo + sortear() * (ehFolha ? 0.08 : 0.045), z)
@@ -101,12 +112,12 @@ export default function Base3D({ tipo }: { tipo: TipoBase }) {
       )
       const tamanho = 0.8 + sortear() * 0.4
       if (ehFolha) objeto.scale.setScalar(0.48 * tamanho)
-      else objeto.scale.set(0.072 * tamanho, 0.03 * tamanho, 0.031 * tamanho)
+      else objeto.scale.setScalar(tamanho)
       objeto.scale.multiplyScalar(reforco)
       objeto.updateMatrix()
       return { matriz: objeto.matrix.clone(), cor: new Color(cores[i % cores.length]) }
     })
-  }, [quantidade, noTopo, ehFolha, cores, reforco])
+  }, [quantidade, noTopo, ehFolha, cores, reforco, inicio, arco])
 
   // Uma única malha repetida desenha todos os itens, o que é leve para o navegador.
   useLayoutEffect(() => {
@@ -119,6 +130,22 @@ export default function Base3D({ tipo }: { tipo: TipoBase }) {
   const matrizes = useMemo(() => itens.map((item) => item.matriz), [itens])
   useQueda(ref, matrizes, { espalhamento: 0.6 })
 
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[ehFolha ? folha : quinoa ? graoDeQuinoa : grao, materialDe(ehFolha ? 'folha' : 'arroz', leve), quantidade]}
+      dispose={null}
+      frustumCulled={false}
+      castShadow
+      receiveShadow
+    />
+  )
+}
+
+export default function Base3D({ tipo }: { tipo: TipoBase }) {
+  const { fundo, cores, folhas, metade } = estilos[tipo]
+  // Na base dividida, um lado é arroz e o outro é de folhas.
+  const verdes = tipo === 'saladaGohan' ? salada : mix
   const monte = useRef<Mesh>(null)
   const abrirMonte = useCallback((tempo: number) => {
     // Começa depois que os primeiros grãos chegam ao fundo.
@@ -130,25 +157,21 @@ export default function Base3D({ tipo }: { tipo: TipoBase }) {
 
   return (
     <group>
-      <mesh ref={monte} receiveShadow>
-        <latheGeometry args={[perfilMonte, 64]} />
-        <meshStandardMaterial color={fundo} roughness={0.9} side={DoubleSide} />
-      </mesh>
-      <instancedMesh
-        ref={ref}
-        args={[ehFolha ? folha : leve ? graoLeve : grao, undefined, quantidade]}
-        dispose={null}
-        frustumCulled={false}
-        castShadow
-        receiveShadow
-      >
-        <meshPhysicalMaterial
-          map={ehFolha ? texturaFolha : null}
-          roughness={ehFolha ? 0.6 : 0.45}
-          clearcoat={leve ? 0 : ehFolha ? 0.15 : 0.35}
-          side={DoubleSide}
-        />
-      </instancedMesh>
+      {/* o miolo é menor quando a base é só de folhas, para elas aparecerem na lateral */}
+      <group scale={folhas && !metade ? [0.9, 0.94, 0.9] : 1}>
+        <mesh ref={monte} receiveShadow>
+          <latheGeometry args={[perfilMonte, 64]} />
+          <meshStandardMaterial color={fundo} roughness={0.9} side={DoubleSide} />
+        </mesh>
+      </group>
+      {metade ? (
+        <>
+          <Itens folhas={false} cores={cores} inicio={0} arco={Math.PI} />
+          <Itens folhas cores={verdes} inicio={Math.PI} arco={Math.PI} />
+        </>
+      ) : (
+        <Itens key={tipo} folhas={folhas} quinoa={tipo === 'quinoa'} cores={cores} inicio={0} arco={Math.PI * 2} />
+      )}
     </group>
   )
 }

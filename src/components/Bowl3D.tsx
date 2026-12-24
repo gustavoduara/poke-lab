@@ -15,14 +15,13 @@ import Molho3D, { type TipoMolho } from './Molho3D'
 import Crocante3D, { type TipoCrocante } from './Crocante3D'
 import Camada3D, { type Destino } from './Camada3D'
 import CameraGuiada, { POSICAO_INICIAL } from './CameraGuiada'
-import { receitas } from './receitas'
+import { usePorcoes } from './porcoes'
 import {
-  RAIO_FATIA,
-  apoio,
-  centroFatia,
-  fatiasComplemento,
-  fatiasProteina,
-} from './terreno'
+  centroDoSetor,
+  setorDaProteina,
+  setorDoComplemento,
+  vagasDeComplemento,
+} from './arranjo'
 import { useFatiasFixas } from './fatias'
 import { ingredientesDe, type Selecao } from '../data/pedido'
 
@@ -60,10 +59,22 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
   const base = pedido.base?.[0] as TipoBase | undefined
   const molho = pedido.molho?.[0] as TipoMolho | undefined
   const crocantes = pedido.crocante ?? []
-  const proteinas = useFatiasFixas(pedido.proteina ?? [], fatiasProteina)
-  const complementos = useFatiasFixas(pedido.complementos ?? [], fatiasComplemento)
-  const porcoes = [...proteinas, ...complementos]
-  const fatiasOcupadas = porcoes.map((porcao) => porcao.fatia)
+  const idsDeProteina = pedido.proteina ?? []
+  // Cada complemento guarda o seu lugar enquanto estiver no pedido.
+  const complementos = useFatiasFixas(pedido.complementos ?? [], vagasDeComplemento)
+  const lugares = [
+    ...idsDeProteina.map((id, i) => ({
+      id,
+      setor: setorDaProteina(i, idsDeProteina.length),
+      semente: 101 + i * 977,
+    })),
+    ...complementos.map(({ id, fatia }) => ({
+      id,
+      setor: setorDoComplemento(fatia),
+      semente: 2101 + fatia * 977,
+    })),
+  ]
+  const { porcoes, relevo } = usePorcoes(lugares, !!base)
 
   // A coluna, de baixo para cima: pote, base, porções, molho e crocantes.
   const ordem = [
@@ -132,33 +143,21 @@ function Cena({ pedido, separado, fechado, aoClicar }: Props) {
           </Camada3D>
         )}
 
-        {porcoes.map(({ id, fatia }) => {
-          const [x, z] = centroFatia(fatia)
-          return (
-            <Camada3D
-              key={id}
-              centro={[x, apoio(RAIO_FATIA, !!base) + 0.12, z]}
-              destino={destino(id, 1.15)}
-            >
-              <Porcao3D receita={receitas[id]} fatia={fatia} temBase={!!base} />
-            </Camada3D>
-          )
-        })}
+        {porcoes.map(({ id, setor, receita, pecas }) => (
+          <Camada3D key={id} centro={centroDoSetor(setor, !!base)} destino={destino(id, 1.15)}>
+            <Porcao3D receita={receita} pecas={pecas} />
+          </Camada3D>
+        ))}
 
         {molho && (
           <Camada3D key={molho} centro={[0, topo, 0]} destino={destino(molho, 0.7)}>
-            <Molho3D tipo={molho} fatias={fatiasOcupadas} temBase={!!base} />
+            <Molho3D tipo={molho} relevo={relevo} />
           </Camada3D>
         )}
 
         {crocantes.map((id, i) => (
           <Camada3D key={id} centro={[0, topo, 0]} destino={destino(id, 0.72)}>
-            <Crocante3D
-              tipo={id as TipoCrocante}
-              ordem={i}
-              fatias={fatiasOcupadas}
-              temBase={!!base}
-            />
+            <Crocante3D tipo={id as TipoCrocante} ordem={i} relevo={relevo} />
           </Camada3D>
         ))}
       </group>

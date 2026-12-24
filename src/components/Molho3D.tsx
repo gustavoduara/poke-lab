@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { CatmullRomCurve3, Group, MathUtils, Mesh, TubeGeometry, Vector3 } from 'three'
+import { CatmullRomCurve3, Group, MathUtils, Mesh } from 'three'
+import { caminhoDoMolho, fioDeMolho } from '../comida/base'
 import Bisnaga3D, { type EstiloBisnaga } from './Bisnaga3D'
 import { useAnimacao } from './animacao'
-import { alturaSuperficie } from './terreno'
+import { meiaLarguraNaFaixa } from './terreno'
+import type { Relevo } from './relevo'
 
 export type TipoMolho = 'shoyu' | 'tare' | 'spicy'
 
 const estilos = {
   shoyu: { cor: '#3b1c0d', espessura: 0.022, aspereza: 0.12, opacidade: 0.9 },
-  tare: { cor: '#6e320c', espessura: 0.032, aspereza: 0.15, opacidade: 1 },
-  spicy: { cor: '#f08a4b', espessura: 0.042, aspereza: 0.35, opacidade: 1 },
+  tare: { cor: '#6e320c', espessura: 0.03, aspereza: 0.15, opacidade: 1 },
+  spicy: { cor: '#f08a4b', espessura: 0.036, aspereza: 0.35, opacidade: 1 },
 }
 
 const bisnagas: Record<TipoMolho, EstiloBisnaga> = {
@@ -18,7 +20,7 @@ const bisnagas: Record<TipoMolho, EstiloBisnaga> = {
   spicy: { nome: 'SPICY', corpo: '#e9763a', rotulo: '#fff4e4', letra: '#a8321a' },
 }
 
-const SEGMENTOS = 900
+const SEGMENTOS = 520
 const LADOS = 8
 
 // Tempos em segundos: a bisnaga chega, despeja e vai embora.
@@ -30,34 +32,28 @@ const TOTAL = ENTRADA + DESPEJO + SAIDA
 const ALTURA_BICO = 0.36
 const INCLINACAO = -0.62 // radianos: o corpo da bisnaga pende para o lado
 
-type Props = { tipo: TipoMolho; fatias: number[]; temBase: boolean }
+type Props = { tipo: TipoMolho; relevo: Relevo }
 
-// Um fio de molho em zigue-zague, que sobe ao passar por cima dos ingredientes.
-export default function Molho3D({ tipo, fatias, temBase }: Props) {
+// Um fio de molho em vaivém, que escorre por cima dos ingredientes.
+export default function Molho3D({ tipo, relevo }: Props) {
   const { cor, espessura, aspereza, opacidade } = estilos[tipo]
   const bisnaga = useRef<Group>(null)
   const filete = useRef<Mesh>(null)
 
-  const caminho = useMemo(() => {
-    const voltas = 6
-    const passos = 24
-    const pontos: Vector3[] = []
-    for (let linha = 0; linha <= voltas; linha++) {
-      const z = -1.05 + (2.1 * linha) / voltas
-      const meiaLargura = Math.sqrt(Math.max(0, 1.28 ** 2 - z ** 2))
-      for (let p = 0; p <= passos; p++) {
-        // Cada linha vai no sentido contrário da anterior.
-        const avanco = p / passos
-        const x = (linha % 2 ? 1 - 2 * avanco : 2 * avanco - 1) * meiaLargura
-        const desvio = z + (2.1 / voltas) * avanco * 0.8
-        pontos.push(new Vector3(x, alturaSuperficie(x, desvio, fatias, temBase), desvio))
-      }
-    }
-    return new CatmullRomCurve3(pontos)
-  }, [fatias, temBase])
+  const caminho = useMemo(
+    () =>
+      new CatmullRomCurve3(
+        caminhoDoMolho(
+          (z) => meiaLarguraNaFaixa(z, 1.28),
+          (x, z) => relevo.topo(x, z) - 0.012,
+          260,
+        ),
+      ),
+    [relevo],
+  )
 
   const geometria = useMemo(
-    () => new TubeGeometry(caminho, SEGMENTOS, espessura, LADOS, false),
+    () => fioDeMolho(caminho.getSpacedPoints(SEGMENTOS), espessura, LADOS),
     [caminho, espessura],
   )
 
@@ -67,7 +63,7 @@ export default function Molho3D({ tipo, fatias, temBase }: Props) {
   const despejar = useCallback(
     (tempo: number) => {
       const progresso = MathUtils.clamp((tempo - ENTRADA) / DESPEJO, 0, 1)
-      // Cada trecho do tubo tem LADOS x 6 índices.
+      // Cada trecho do fio tem LADOS x 6 índices.
       geometria.setDrawRange(0, Math.floor(SEGMENTOS * progresso) * LADOS * 6)
 
       const grupo = bisnaga.current
@@ -100,9 +96,11 @@ export default function Molho3D({ tipo, fatias, temBase }: Props) {
   return (
     <>
       <mesh geometry={geometria} castShadow receiveShadow>
-        <meshStandardMaterial
+        <meshPhysicalMaterial
           color={cor}
           roughness={aspereza}
+          clearcoat={0.8}
+          clearcoatRoughness={0.12}
           transparent={opacidade < 1}
           opacity={opacidade}
         />

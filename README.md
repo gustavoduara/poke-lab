@@ -16,7 +16,7 @@ Site de um restaurante de poke com um montador de bowl: a pessoa escolhe cada in
 - [x] Clique no pote para separar as camadas na vertical, com o nome de cada ingrediente
 - [x] Giro livre com o mouse e tampa fechando o poke ao ir para o carrinho
 - [x] Formas e texturas próprias, feitas por código, para salmão, atum, camarão, tofu, manga, arroz e folhas
-- [ ] Modelos 3D detalhados para os demais ingredientes
+- [x] Modelos 3D detalhados para todos os ingredientes e peças de sushi
 - [x] Páginas do restaurante: início, cardápio, montador e sobre
 - [x] Página inicial com pokes prontos que se montam em 3D e podem ser personalizados
 - [x] Carrinho com quantidades, salvo no navegador

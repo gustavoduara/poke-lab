@@ -8,8 +8,8 @@ import Molho3D, { type TipoMolho } from '../components/Molho3D'
 import Porcao3D from '../components/Porcao3D'
 import { haModeloChegando } from '../components/modelos'
 import { SemAnimacao } from '../components/animacao'
-import { receitas } from '../components/receitas'
-import { fatiasComplemento, fatiasProteina } from '../components/terreno'
+import { setorDaProteina, setorDoComplemento, vagasDeComplemento } from '../components/arranjo'
+import { usePorcoes } from '../components/porcoes'
 import type { Selecao } from '../data/pedido'
 
 // Mesma inclinação da abertura do bowl na foto da embalagem (cerca de 32 graus).
@@ -31,16 +31,35 @@ function Disparo({ aoFotografar }: { aoFotografar: (imagem: string) => void }) {
 
 type Props = { selecao: Selecao; aoFotografar: (imagem: string) => void }
 
-// Desenha fora da tela o poke que a pessoa montou, para colocá-lo dentro da caixa.
-export default function FotoDoPoke({ selecao, aoFotografar }: Props) {
+function Poke({ selecao }: { selecao: Selecao }) {
   const base = selecao.base?.[0] as TipoBase | undefined
   const molho = selecao.molho?.[0] as TipoMolho | undefined
-  const porcoes = [
-    ...(selecao.proteina ?? []).map((id, i) => ({ id, fatia: fatiasProteina[i] })),
-    ...(selecao.complementos ?? []).map((id, i) => ({ id, fatia: fatiasComplemento[i] })),
+  const proteinas = selecao.proteina ?? []
+  const lugares = [
+    ...proteinas.map((id, i) => ({ id, setor: setorDaProteina(i, proteinas.length), semente: 101 + i * 977 })),
+    ...(selecao.complementos ?? []).map((id, i) => ({
+      id,
+      setor: setorDoComplemento(vagasDeComplemento[i]),
+      semente: 2101 + vagasDeComplemento[i] * 977,
+    })),
   ]
-  const ocupadas = porcoes.map((porcao) => porcao.fatia)
+  const { porcoes, relevo } = usePorcoes(lugares, !!base)
+  return (
+    <>
+      {base && <Base3D tipo={base} />}
+      {porcoes.map(({ id, receita, pecas }) => (
+        <Porcao3D key={id} receita={receita} pecas={pecas} />
+      ))}
+      {molho && <Molho3D tipo={molho} relevo={relevo} />}
+      {(selecao.crocante ?? []).map((id, i) => (
+        <Crocante3D key={id} tipo={id as TipoCrocante} ordem={i} relevo={relevo} />
+      ))}
+    </>
+  )
+}
 
+// Desenha fora da tela o poke que a pessoa montou, para colocá-lo dentro da caixa.
+export default function FotoDoPoke({ selecao, aoFotografar }: Props) {
   return (
     <div className="estudio" aria-hidden="true">
       <Canvas
@@ -56,20 +75,7 @@ export default function FotoDoPoke({ selecao, aoFotografar }: Props) {
       >
         <Luzes sombras />
         <SemAnimacao.Provider value={true}>
-          {base && <Base3D tipo={base} />}
-          {porcoes.map(({ id, fatia }) => (
-            <Porcao3D key={id} receita={receitas[id]} fatia={fatia} temBase={!!base} />
-          ))}
-          {molho && <Molho3D tipo={molho} fatias={ocupadas} temBase={!!base} />}
-          {(selecao.crocante ?? []).map((id, i) => (
-            <Crocante3D
-              key={id}
-              tipo={id as TipoCrocante}
-              ordem={i}
-              fatias={ocupadas}
-              temBase={!!base}
-            />
-          ))}
+          <Poke selecao={selecao} />
         </SemAnimacao.Provider>
         <Disparo aoFotografar={aoFotografar} />
       </Canvas>
